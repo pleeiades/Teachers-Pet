@@ -119,9 +119,10 @@ describe('checking what is inside', () => {
 
 describe('secret words', () => {
   it('come from the full list and differ each time', () => {
-    expect(new Set(WORDS).size).toBe(7776)
+    expect(new Set(WORDS).size).toBe(WORDS.length)
+    expect(WORDS.length ** 5).toBeGreaterThan(2 ** 49.5) // Shortening the list weakens every backup.
     const words = suggestWords().split(' ')
-    expect(words).toHaveLength(4)
+    expect(words).toHaveLength(5)
     expect(words.every((word) => WORDS.includes(word))).toBe(true)
     expect(suggestWords()).not.toBe(suggestWords())
   })

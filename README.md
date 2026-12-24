@@ -45,5 +45,5 @@ tool. [docs/backup-format.md](docs/backup-format.md) describes the backup file.
 
 - Pictograms: Sergio Palao for [ARASAAC](https://arasaac.org), property of the Government of Aragón,
   [CC BY-NC-SA](https://creativecommons.org/licenses/by-nc-sa/4.0/).
-- Backup word list: [EFF large wordlist](https://www.eff.org/dice),
+- Backup word list: adapted from the [EFF short wordlist](https://www.eff.org/dice),
   [CC BY 3.0 US](https://creativecommons.org/licenses/by/3.0/us/).

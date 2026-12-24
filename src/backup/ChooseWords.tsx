@@ -25,7 +25,7 @@ export function ChooseWords({ replacing, onChosen, onCancel }: Props) {
     <form onSubmit={submit} className="mt-4">
       {own === null ? (
         <>
-          <p>Write these four secret words on paper. They unlock your backup.</p>
+          <p>Write these five secret words on paper. They unlock your backup.</p>
           <p
             data-testid="secret-words"
             className="mt-3 rounded-lg border-2 border-dashed border-quiet px-4 py-4 text-center text-xl font-bold [word-spacing:0.35em]"

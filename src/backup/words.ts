@@ -1,7 +1,7 @@
 import { WORDS } from './wordlist.ts'
 
-/** Four words from 7,776 give about 52 bits, on top of the slow key derivation. */
-export function suggestWords(count = 4): string {
+/** Five words from about 1,000 give 50 bits, on top of the slow key derivation. */
+export function suggestWords(count = 5): string {
   return Array.from({ length: count }, () => WORDS[randomBelow(WORDS.length)]).join(' ')
 }
 
