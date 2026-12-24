@@ -1,0 +1,55 @@
+# Architecture
+
+Teacher's Pet is a static site. The server hands out the app's files and never receives saved work.
+
+## Rules that protect teachers' data
+
+1. **Saved work never leaves the device**, except in a backup, PDF or print the teacher makes. The lint
+   rules ban `fetch` and similar calls in `src`, and the Content Security Policy blocks other sites.
+2. **Anything typed can contain a child's name.** Don't send it to a service or put it in a page address.
+3. **Files from outside are hostile until checked.** This covers backups, images and worksheets.
+4. **Few dependencies.** Any package can read all saved work once it's in the app. Versions are locked
+   and install scripts are off. Prefer a short piece of our own code to a package.
+5. **Keep the policy strict.** No inline scripts, `eval` or `unsafe-*`. React's `style` prop is fine.
+6. **Tests use made-up work.** Never commit real names or a real backup.
+
+`security-headers.ts` is the one source for the headers. The local preview serves them, and hosting must too.
+
+## Storage
+
+The database is IndexedDB, through Dexie, in `src/storage/db.ts`.
+
+| Table | Holds |
+| --- | --- |
+| `items` | Every piece of work, whichever tool made it |
+| `students` | Names, kept apart from work, which only links to them |
+| `assets` | Pictures and sounds, stored once and named by their SHA-256 |
+| `settings` | Last backup time, and the backup key in a form that can't be read out |
+
+- Use the functions in `items.ts` and `assets.ts`, not the tables. They keep edits safe across tabs and
+  track which pictures are in use.
+- `changeItem` passes in the latest saved copy. Change that copy, not one held on screen.
+- Never edit a released database version. Add a new one.
+
+Saved work isn't encrypted on the device. Anyone using the same browser profile can open it.
+
+## Add a tool
+
+Each tool has a folder in `src/tools` with a `model.ts` that defines and checks what it saves. To finish one:
+
+1. Adjust its `model.ts` if needed. `assetIds` must list every picture and sound, or clean-up will delete them.
+2. Write an `Editor` component. It gets the saved `item` and calls `changeItem` as the teacher works.
+3. Add `Editor` and `create` to the tool's entry in `src/tools/registry.ts`.
+
+The home page, list, rename, copy, delete, undo and backup then work without more code.
+
+Once the app is released, a model change must also raise `SCHEMA` in `src/backup/contents.ts` and convert
+older backups.
+
+## Look and wording
+
+- Colours and typefaces are at the top of `src/index.css`. Each tool has one colour, used on its tray and tab.
+- The handwriting typeface is only for tray labels.
+- Atkinson Hyperlegible's zero has a slash. Use another typeface for numbers students read.
+- Anything to tap is at least 44 pixels high.
+- Write for a busy teacher: plain words, and what to do next when something fails.

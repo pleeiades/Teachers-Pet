@@ -1,0 +1,75 @@
+import type { ComponentType } from 'react'
+import type { Item } from '../storage/types.ts'
+import { BoardPreview } from './boards/BoardPreview.tsx'
+import { GraphPreview } from './graphs/GraphPreview.tsx'
+import type { Kind } from './models.ts'
+import { StoryPreview } from './stories/StoryPreview.tsx'
+import { WorksheetPreview } from './worksheets/WorksheetPreview.tsx'
+
+export interface Tool<K extends Kind = Kind> {
+  kind: K
+  path: string
+  /** On the tray and as the page title. */
+  name: string
+  /** In the bottom bar on phones, where space is tight. */
+  shortName: string
+  /** One of them, as in "New board". */
+  noun: string
+  description: string
+  colour: string
+  /** A small picture of the work. Purely visual, since the title is always shown beside it. */
+  Preview: ComponentType<{ item: Item<K> }>
+  /** Left out until the tool is built. */
+  Editor?: ComponentType<{ item: Item<K> }>
+  /** Makes a new piece of work and returns its ID, or null if the teacher backs out. */
+  create?: () => Promise<string | null>
+}
+
+const define = <K extends Kind>(tool: Tool<K>) => tool as unknown as Tool
+
+export const TOOLS: readonly Tool[] = [
+  define({
+    kind: 'board',
+    path: 'boards',
+    name: 'ALD boards',
+    shortName: 'Boards',
+    noun: 'board',
+    description: 'Picture boards to print, or to tap and hear.',
+    colour: 'var(--color-kingfisher)',
+    Preview: BoardPreview,
+  }),
+  define({
+    kind: 'worksheet',
+    path: 'worksheets',
+    name: 'Maths worksheets',
+    shortName: 'Maths',
+    noun: 'worksheet',
+    description: 'Place numbers and symbols on any worksheet, without a pencil.',
+    colour: 'var(--color-tangerine)',
+    Preview: WorksheetPreview,
+  }),
+  define({
+    kind: 'graph',
+    path: 'graphs',
+    name: 'Progress graphs',
+    shortName: 'Graphs',
+    noun: 'graph',
+    description: 'Reading scores over time, with goals and changes in teaching.',
+    colour: 'var(--color-plum)',
+    Preview: GraphPreview,
+  }),
+  define({
+    kind: 'story',
+    path: 'stories',
+    name: 'Social Stories',
+    shortName: 'Stories',
+    noun: 'story',
+    description: 'Short picture stories that prepare a student for what happens next.',
+    colour: 'var(--color-sunshine)',
+    Preview: StoryPreview,
+  }),
+]
+
+export function toolFor(kind: Kind): Tool {
+  return TOOLS.find((tool) => tool.kind === kind)!
+}
