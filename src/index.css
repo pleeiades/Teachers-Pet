@@ -189,7 +189,24 @@
     z-index: 15;
   }
   body:has(.full-screen) .shell-frame {
-    display: none;
+    /* Otherwise a "flex" class on part of the frame wins, and the keyboard can still reach it. */
+    display: none !important;
+  }
+
+  /* The noise meter's creek. */
+  .creek-platypus {
+    transition: transform 1.4s ease-in-out;
+  }
+  .creek-bubbles {
+    transition: opacity 0.8s 0.6s;
+  }
+  .creek-lily {
+    animation: lily-opens 1.2s ease-out;
+  }
+  @keyframes lily-opens {
+    from {
+      transform: scale(0);
+    }
   }
 
   /* A classroom whiteboard, with its metal frame and pen ledge. */
@@ -298,5 +315,6 @@
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
+    animation: none !important;
   }
 }

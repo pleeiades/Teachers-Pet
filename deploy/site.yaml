@@ -185,7 +185,7 @@ Resources:
           headers['x-content-type-options'] = { value: 'nosniff' };
           headers['referrer-policy'] = { value: 'no-referrer' };
           headers['cross-origin-opener-policy'] = { value: 'same-origin' };
-          headers['permissions-policy'] = { value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=()' };
+          headers['permissions-policy'] = { value: 'camera=(), microphone=(self), geolocation=(), payment=(), usb=()' };
           return event.response;
         }
 

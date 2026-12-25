@@ -5,11 +5,14 @@ import { PageTitle } from '../app/Page.tsx'
 export function WhiteboardFrame({
   title,
   actions,
+  canFill = true,
   children,
 }: {
   title: string
   /** Extra buttons for the bar, beside "Fill the screen". */
   actions?: ReactNode
+  /** Set to false to hold back the "Fill the screen" button for now. */
+  canFill?: boolean
   children: ReactNode
 }) {
   return (
@@ -22,7 +25,7 @@ export function WhiteboardFrame({
           {title}
         </PageTitle>
         {actions}
-        <FillScreenButton />
+        {canFill && <FillScreenButton />}
       </div>
       <div className="relative min-h-0 flex-1 overflow-auto">{children}</div>
     </div>
