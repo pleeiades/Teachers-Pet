@@ -38,6 +38,8 @@ function CurrentPage({ route }: { route: Exclude<Route, { page: 'student' }> }) 
       return <BackupPage />
     case 'feedback':
       return <FeedbackPage />
+    case 'whiteboard':
+      return <route.screen.Page />
     case 'tool':
       return route.tool.Page ? <route.tool.Page /> : <ToolPage tool={route.tool} />
     case 'item': {
