@@ -32,6 +32,13 @@ The database is IndexedDB, through Dexie, in `src/storage/db.ts`.
 - `changeItem` passes in the latest saved copy. Change that copy, not one held on screen.
 - Never edit a released database version. Add a new one.
 
+**Student records are SENSITIVE** under Queensland's information classification framework. That means the
+`students` table, every progress graph and anything linked to a student. `src/storage/sensitivity.ts` decides,
+and any future sync must refuse them. They also stay off the home page and out of tab titles, because a class
+can see the screen and browser history can sync.
+
+A student's name is deleted with the last piece of work linked to them. Undo brings back both.
+
 Saved work isn't encrypted on the device. Anyone using the same browser profile can open it.
 
 ## Add a tool
@@ -41,6 +48,8 @@ Each tool has a folder in `src/tools` with a `model.ts` that defines and checks 
 1. Adjust its `model.ts` if needed. `assetIds` must list every picture and sound, or clean-up will delete them.
 2. Write an `Editor` component. It gets the saved `item` and calls `changeItem` as the teacher works.
 3. Add `Editor` and `create` to the tool's entry in `src/tools/registry.ts`.
+
+A tool that needs its own list or extra screens can also set `Page` and `screens`. Progress graphs does both.
 
 The home page, list, rename, copy, delete, undo and backup then work without more code.
 
@@ -60,6 +69,14 @@ An editor can fill the screen: give its outer element the `full-screen` class, a
 - **Undo lasts until the worksheet is closed.** Only where symbols ended up is saved, never when a
   student placed them.
 - **PDFs are written by `writePdf.ts`** and leave out the title, because it can contain a student's name.
+
+## Progress graphs
+
+- A group is a name shared by graphs, not a record of its own. Graphs with the same group and skill are
+  scored together on one page, and each score saves as it's typed.
+- The tool is for any reading measure. It doesn't use the DIBELS name, test pages or benchmark scores, which
+  need the owner's written permission.
+- `Graph.tsx` draws both the screen and the PDF, so it uses plain attributes and not the app's styles.
 
 ## Look and wording
 

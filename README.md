@@ -3,8 +3,8 @@
 A web app that helps primary school teachers make, adapt and track classroom materials. Everything a
 teacher makes stays in their own browser. There are no accounts, analytics or servers that hold their work.
 
-The home page, on-device storage, encrypted backup and restore, and the maths worksheet tool are built. ALD
-boards, progress graphs and Social Stories are next.
+The home page, on-device storage, encrypted backup and restore, progress graphs and maths worksheets are
+built. ALD boards and Social Stories are next.
 
 ## Run it
 

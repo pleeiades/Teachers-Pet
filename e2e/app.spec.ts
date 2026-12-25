@@ -100,13 +100,16 @@ test('a wrong file or wrong words are explained', async ({ page }) => {
 })
 
 test('the app opens and keeps its work without internet', async ({ page, context }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'canShare', { value: undefined }))
   await restoreSample(page)
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined))
   await page.reload()
   await context.setOffline(true)
   await page.reload()
   await page.goto('/#/graphs')
-  await expect(page.getByRole('link', { name: 'Oral reading, Term 4' })).toBeVisible()
+  await expect(page.getByText('Oral reading, Term 4. Latest 31')).toBeVisible()
+  await page.getByRole('link', { name: 'Sample Student' }).click()
+  await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download PDF' }).click()])
 })
 
 test('the server sends the security policy', async ({ request }) => {
