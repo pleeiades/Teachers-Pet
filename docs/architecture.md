@@ -16,7 +16,8 @@ Teacher's Pet is a static site. The server hands out the app's files and never r
 7. **Only use voices stored on the device.** Others send the words to a company. `src/speech` checks this.
 8. **Tests use made-up work.** Never commit real names or a real backup.
 
-`security-headers.ts` is the one source for the headers. The local preview serves them, and hosting must too.
+`security-headers.ts` is the one source for the headers. The local preview serves them. So does AWS, through
+`deploy/site.yaml`, which has to be updated by hand. See [deployment.md](deployment.md).
 
 ## Storage
 

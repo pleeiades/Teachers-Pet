@@ -2,14 +2,18 @@ name: Check
 
 on:
   pull_request:
-  push:
-    branches: [main]
+  schedule:
+    # Mondays, 6 am in Brisbane. Catches problems found in packages after they were merged.
+    - cron: '0 20 * * 0'
+  # deploy.yml runs these again on main before anything is published.
+  workflow_call:
 
 permissions:
   contents: read
 
 jobs:
-  check:
+  tests:
+    name: Tests
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -21,8 +25,34 @@ jobs:
         with:
           node-version: 22
       - run: npm ci --ignore-scripts
-      - run: npm audit --audit-level=high
       - run: npm run lint
       - run: npm test
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e
+
+  security:
+    name: Security
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - name: Packages have no known serious flaws
+        run: npm audit --audit-level=high
+      - name: Packages are the ones their authors published
+        run: npm audit signatures
+      - name: No passwords or keys in the code or its history
+        run: >
+          docker run --rm -v "$PWD:/repo:ro"
+          ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+          git /repo --redact --no-banner
+      - name: The pipeline itself is safe
+        run: pipx run zizmor==1.33.1 --offline --min-severity medium .github
+      - name: The AWS setup is valid
+        run: pipx run cfn-lint==1.64.0 deploy/site.yaml
