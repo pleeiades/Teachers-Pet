@@ -101,6 +101,8 @@ the app's own layers and strips the styles from its buttons.
   the length and picture, are saved for next time.
 - **The ending is deliberately calm**, for students who find stopping hard: a colour change and one soft note when
   it's nearly over, then a tick, three soft notes and what's next. Nothing flashes or repeats.
+- **Pictures are listed in `looks.ts`.** A fun one must still show at a glance how much time is left, and move only
+  as time passes, so it isn't a distraction. The echidna and the sunset have their own endings: asleep, and night.
 
 ## Noise meter
 

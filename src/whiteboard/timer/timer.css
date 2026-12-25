@@ -67,6 +67,9 @@
 .timer-fill {
   transition: fill 2s;
 }
+.timer-line {
+  transition: stroke 2s;
+}
 .timer-finished {
   animation: timer-settle 1.5s ease-out;
 }

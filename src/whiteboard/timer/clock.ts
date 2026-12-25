@@ -59,6 +59,16 @@ export function describeLeft(left: number, style: 'minutes' | 'seconds'): string
   return left < MINUTE ? 'Less than 1 min' : `${Math.ceil(left / MINUTE)} min`
 }
 
+/**
+ * How far through the timer each whole minute falls, from 0 to 1. Counted back from the end, so they
+ * stay on whole minutes to go. Short timers get one for every 15 seconds, and long ones for every five minutes.
+ */
+export function minuteMarks(total: number): number[] {
+  const minutes = total / MINUTE
+  const step = minutes <= 3 ? 0.25 : minutes <= 30 ? 1 : 5
+  return Array.from({ length: Math.ceil(minutes / step) }, (_, i) => 1 - (i * step) / minutes)
+}
+
 /** One block is a minute, unless that gives too few to watch or too many to count. */
 export function blockLength(total: number): number {
   if (total <= 3 * MINUTE) return MINUTE / 4

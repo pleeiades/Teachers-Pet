@@ -5,11 +5,13 @@ import {
   carryOn,
   describeLeft,
   MINUTE,
+  minuteMarks,
   pause,
   phaseOf,
   startClock,
   timeLeft,
 } from '../src/whiteboard/timer/clock.ts'
+import { spotOnTrail } from '../src/whiteboard/timer/trail.ts'
 
 const START = 1_000_000
 
@@ -67,5 +69,18 @@ describe('what the class sees', () => {
     expect(blocks(MINUTE, MINUTE)).toHaveLength(4)
     expect(blocks(30 * MINUTE, 0)).toHaveLength(30)
     expect(blocks(45 * MINUTE, 45 * MINUTE)).toHaveLength(9)
+  })
+
+  it('marks whole minutes to go, even after a part minute is added', () => {
+    expect(minuteMarks(4 * MINUTE)).toEqual([1, 0.75, 0.5, 0.25])
+    expect(minuteMarks(2.5 * MINUTE)).toHaveLength(10)
+    expect(minuteMarks(4.5 * MINUTE)[1]).toBeCloseTo(3.5 / 4.5)
+  })
+
+  it('walks the echidna the whole trail without a jump', () => {
+    const steps = Array.from({ length: 1001 }, (_, i) => spotOnTrail(i / 1000))
+    const strides = steps.slice(1).map((spot, i) => Math.hypot(spot.x - steps[i]!.x, spot.y - steps[i]!.y))
+    expect(Math.max(...strides) - Math.min(...strides)).toBeLessThan(0.01)
+    expect([0, 0.5, 1].map((gone) => spotOnTrail(gone).facing)).toEqual(['right', 'left', 'right'])
   })
 })
