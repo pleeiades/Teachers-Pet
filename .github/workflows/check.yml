@@ -55,4 +55,4 @@ jobs:
       - name: The pipeline itself is safe
         run: pipx run zizmor==1.33.1 --offline --min-severity medium .github
       - name: The AWS setup is valid
-        run: pipx run cfn-lint==1.64.0 deploy/site.yaml
+        run: pipx run cfn-lint==1.64.0 deploy/site.yaml deploy/feedback.yaml

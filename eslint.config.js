@@ -24,4 +24,9 @@ export default defineConfig([
       'no-restricted-properties': ['error', { object: 'navigator', property: 'sendBeacon' }],
     },
   },
+  {
+    // The one exception: a message the teacher typed and chose to send.
+    files: ['src/feedback/send.ts'],
+    rules: { 'no-restricted-globals': ['error', 'XMLHttpRequest', 'WebSocket', 'EventSource'] },
+  },
 ])
