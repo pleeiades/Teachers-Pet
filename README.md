@@ -4,8 +4,8 @@ A web app that helps primary school teachers make, adapt and track classroom mat
 teacher makes stays in their own browser. There are no accounts, analytics or servers that hold their work. Teachers can choose to send feedback,
 which never includes saved work.
 
-The home page, on-device storage, and encrypted backup and restore are built. The four tools (ALD boards,
-maths worksheets, progress graphs and Social Stories) are next.
+The home page, on-device storage, and encrypted backup and restore are built. So are progress graphs. The
+other three tools (ALD boards, maths worksheets and Social Stories) are next.
 
 ## Run it
 

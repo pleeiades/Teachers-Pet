@@ -38,8 +38,8 @@ export async function listItems<K extends Kind>(kind: K): Promise<Item<K>[]> {
   return (items as Item<K>[]).sort((a, b) => b.updatedAt - a.updatedAt)
 }
 
-export function recentItems(count: number): Promise<Item[]> {
-  return db.items.orderBy('updatedAt').reverse().limit(count).toArray()
+export function recentItems(count: number, include: (item: Item) => boolean = () => true): Promise<Item[]> {
+  return db.items.orderBy('updatedAt').reverse().filter(include).limit(count).toArray()
 }
 
 /**
@@ -82,17 +82,29 @@ export async function duplicateItem(id: string): Promise<Item | null> {
   })
 }
 
-/** Deletes an item and returns a function that puts it back. */
+/**
+ * Deletes an item and returns a function that puts it back. A student's name goes
+ * with the last piece of work about them, so it isn't left behind on the device.
+ */
 export async function deleteItem(id: string): Promise<() => Promise<void>> {
-  const deleted = await db.transaction('rw', db.items, db.assets, async () => {
+  const deleted = await db.transaction('rw', db.items, db.assets, db.students, async () => {
     const item = await db.items.get(id)
     if (!item) return null
     // Restarts the clean-up wait, so the pictures are still there if this is undone.
     await db.assets.where('id').anyOf(item.assetIds).modify({ touchedAt: Date.now() })
     await db.items.delete(id)
-    return item
+    const { studentId } = item
+    const student = studentId ? await db.students.get(studentId) : undefined
+    const stillUsed = student && (await db.items.filter((other) => other.studentId === student.id).count()) > 0
+    if (student && !stillUsed) await db.students.delete(student.id)
+    return { item, student }
   })
   return async () => {
-    if (deleted) await db.items.put(deleted)
+    if (!deleted) return
+    const { item, student } = deleted
+    await db.transaction('rw', db.items, db.students, async () => {
+      if (student && !(await db.students.get(student.id))) await db.students.put(student)
+      await db.items.put(item)
+    })
   }
 }

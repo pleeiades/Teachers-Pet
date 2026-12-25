@@ -31,9 +31,11 @@ function CurrentPage({ route }: { route: Route }) {
     case 'feedback':
       return <FeedbackPage />
     case 'tool':
-      return <ToolPage tool={route.tool} />
-    case 'item':
-      return <ItemPage tool={route.tool} id={route.id} />
+      return route.tool.Page ? <route.tool.Page /> : <ToolPage tool={route.tool} />
+    case 'item': {
+      const Screen = route.tool.screens?.[route.id]
+      return Screen ? <Screen /> : <ItemPage tool={route.tool} id={route.id} />
+    }
     case 'missing':
       return (
         <>
