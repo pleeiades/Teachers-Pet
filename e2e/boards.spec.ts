@@ -125,6 +125,44 @@ test('a teacher makes a board, and a student hears it without internet', async (
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('ALD boards')
 })
 
+test('a student stays on the board when a slow device loses the spare Back step', async ({ page }) => {
+  await giveVoice(page)
+  await givePictures(page)
+  await newBoard(page)
+  await addSquare(page, 0, 'rain')
+  await page.getByRole('button', { name: 'Done' }).click()
+  await page.getByRole('button', { name: 'Tap and hear' }).click()
+  await page.getByRole('button', { name: 'Open the board' }).click()
+  const onBoard = async () => {
+    await expect(page.getByText('This board doesn’t remember what you tap.')).toBeVisible()
+    await expect.poll(() => page.evaluate(() => history.state)).toEqual({ studentGuard: true })
+  }
+  await onBoard()
+  // What a slow device does by itself: Back, then a reload that keeps the mark but not the step.
+  const loseStep = async () => {
+    await page.evaluate(() => {
+      history.pushState = () => undefined
+    })
+    await page.goBack()
+    await page.evaluate(() => history.replaceState({ studentGuard: true }, ''))
+    await page.reload()
+    await onBoard()
+  }
+
+  await loseStep()
+  await page.goBack()
+  await onBoard()
+  await expect(page.getByRole('navigation')).toHaveCount(0)
+
+  await loseStep()
+  await page.getByRole('button', { name: 'Hold to leave' }).focus()
+  await page.keyboard.down('Enter')
+  await expect(page.getByLabel('Board name')).toHaveValue('Weather')
+  await page.keyboard.up('Enter')
+  await page.goBack()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('ALD boards')
+})
+
 test('squares move, and changing the size never loses a word', async ({ page }) => {
   await givePictures(page)
   await newBoard(page)
