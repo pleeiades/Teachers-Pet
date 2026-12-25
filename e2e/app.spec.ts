@@ -21,9 +21,9 @@ async function restoreSample(page: Page) {
   await page.getByLabel('Choose backup file').setInputFiles(await sampleFile())
   await page.getByLabel(/Secret words for/).fill(SECRET)
   await page.getByRole('button', { name: 'Open backup' }).click()
-  await expect(page.getByText('5 pieces of work to add')).toBeVisible()
+  await expect(page.getByText('6 pieces of work to add')).toBeVisible()
   await page.getByRole('button', { name: 'Restore this backup' }).click()
-  await expect(page.getByText('Restored 5 pieces of work.')).toBeVisible()
+  await expect(page.getByText('Restored 6 pieces of work.')).toBeVisible()
 }
 
 test('a new teacher sees an empty home page', async ({ page }) => {
@@ -85,7 +85,7 @@ test('a backup can be made and opened again', async ({ page }) => {
   })
   await page.getByLabel(/Secret words for/).fill(words)
   await page.getByRole('button', { name: 'Open backup' }).click()
-  await expect(page.getByText('5 already on this device')).toBeVisible()
+  await expect(page.getByText('6 already on this device')).toBeVisible()
 })
 
 test('a wrong file or wrong words are explained', async ({ page }) => {

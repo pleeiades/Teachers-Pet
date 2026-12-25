@@ -13,7 +13,7 @@ export function Home() {
   return (
     <>
       <PageTitle tab="Teacher’s Pet">What do you need today?</PageTitle>
-      <ul className="mt-5 grid grid-cols-2 gap-x-3 gap-y-4 md:gap-x-6 lg:grid-cols-4">
+      <ul className="mt-5 grid grid-cols-2 gap-x-3 gap-y-4 md:gap-x-6 lg:grid-cols-5">
         {TOOLS.map((tool) => (
           <li key={tool.kind} className="flex">
             <Tray tool={tool} />

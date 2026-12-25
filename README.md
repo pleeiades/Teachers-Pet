@@ -4,8 +4,8 @@ A web app that helps primary school teachers make, adapt and track classroom mat
 teacher makes stays in their own browser. There are no accounts, analytics or servers that hold their work.
 Teachers can choose to send feedback, which never includes saved work.
 
-The home page, on-device storage, encrypted backup and all four tools are built: ALD boards, maths
-worksheets, progress graphs and Social Stories.
+The home page, on-device storage, encrypted backup and all five tools are built: the topic builder,
+ALD boards, maths worksheets, progress graphs and Social Stories.
 
 ## Run it
 
@@ -38,7 +38,7 @@ The browser tests need Chromium once: `npx playwright install chromium`.
 | `src/tools` | One folder for each tool, and the list of tools |
 | `src/library` | The picture search and picker, for any tool |
 | `src/speech` | Reading words aloud |
-| `src/print` | Writing PDFs |
+| `src/print` | Drawing pages and writing PDFs |
 | `src/student` | The full-screen page a student uses |
 | `src/storage` | The on-device database |
 | `src/backup` | Making, checking and restoring backups |

@@ -1,7 +1,7 @@
 import { AssetImage } from '../../storage/AssetImage.tsx'
 import type { StoryPage } from './model.ts'
 import { PhotoButton } from './PhotoButton.tsx'
-import { useDraft } from './useDraft.ts'
+import { useDraft } from '../../app/useDraft.ts'
 
 /** Long enough for several sentences. Backups may hold more. */
 const MAX_SENTENCE = 500

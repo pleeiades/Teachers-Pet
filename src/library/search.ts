@@ -91,6 +91,19 @@ export function searchPictures(entries: Library, query: string, limit: number): 
   })
 }
 
+/**
+ * The picture to suggest without being asked. Only an exact name, its plural or its
+ * Australian name will do, because a near match could teach the wrong word.
+ */
+export function suggestPicture(entries: Library, word: string): Picture | null {
+  const wanted = plain(word)
+  if (!wanted) return null
+  return best(entries, 1, (entry) => {
+    const rating = score(entry, wanted)
+    return rating < 2 ? rating : Infinity
+  })[0] ?? null
+}
+
 function best(entries: Library, limit: number, rate: (entry: Entry) => number): Picture[] {
   return entries
     .map((entry) => ({ entry, rating: rate(entry) }))

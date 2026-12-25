@@ -17,6 +17,7 @@ const ABOUT = {
   worksheet: 'Maths worksheets',
   graph: 'Progress graphs',
   story: 'Social Stories',
+  topic: 'Topic builder',
 }
 
 const INSTRUCTIONS = `You sort messages that teachers send about Teacher's Pet, a web app for making classroom materials. A developer reads your summary, not the message.

@@ -13,6 +13,9 @@ import type { Kind } from './models.ts'
 import { createStory } from './stories/create.ts'
 import { StoryEditor } from './stories/StoryEditor.tsx'
 import { StoryPreview } from './stories/StoryPreview.tsx'
+import { createTopic } from './topics/create.ts'
+import { TopicEditor } from './topics/TopicEditor.tsx'
+import { TopicPreview } from './topics/TopicPreview.tsx'
 import { createWorksheet } from './worksheets/create.ts'
 import { WorksheetEditor } from './worksheets/WorksheetEditor.tsx'
 import { WorksheetPreview } from './worksheets/WorksheetPreview.tsx'
@@ -45,6 +48,18 @@ export interface Tool<K extends Kind = Kind> {
 const define = <K extends Kind>(tool: Tool<K>) => tool as unknown as Tool
 
 export const TOOLS: readonly Tool[] = [
+  define({
+    kind: 'topic',
+    path: 'topics',
+    name: 'Topic builder',
+    shortName: 'Topics',
+    noun: 'topic',
+    description: 'Type the week’s words once. Get a talking board, flash cards, a word wall and worksheets.',
+    colour: 'var(--color-gumleaf)',
+    Preview: TopicPreview,
+    Editor: TopicEditor,
+    create: createTopic,
+  }),
   define({
     kind: 'board',
     path: 'boards',

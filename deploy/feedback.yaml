@@ -100,7 +100,7 @@ Resources:
 
           // The same rules as src/feedback/message.ts. tests/feedback.test.ts compares them.
           const TYPES = ['idea', 'problem', 'other']
-          const ABOUT = ['app', 'board', 'worksheet', 'graph', 'story']
+          const ABOUT = ['app', 'board', 'worksheet', 'graph', 'story', 'topic']
 
           function check(body) {
             if (body.length > 10_000) return null
@@ -247,6 +247,7 @@ Resources:
             worksheet: 'Maths worksheets',
             graph: 'Progress graphs',
             story: 'Social Stories',
+            topic: 'Topic builder',
           }
 
           const INSTRUCTIONS = `You sort messages that teachers send about Teacher's Pet, a web app for making classroom materials. A developer reads your summary, not the message.

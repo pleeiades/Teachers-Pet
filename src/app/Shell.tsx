@@ -24,8 +24,8 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
                 className="flex min-h-14 items-center border-b-4 border-transparent px-3 pt-1 whitespace-nowrap hover:bg-room aria-[current]:border-(--tool) aria-[current]:font-semibold"
                 style={{ '--tool': tool.colour }}
               >
-                <span className="lg:hidden">{tool.shortName}</span>
-                <span className="hidden lg:inline">{tool.name}</span>
+                <span className="xl:hidden">{tool.shortName}</span>
+                <span className="hidden xl:inline">{tool.name}</span>
               </a>
             ))}
           </nav>

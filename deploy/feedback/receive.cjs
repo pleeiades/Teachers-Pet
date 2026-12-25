@@ -8,7 +8,7 @@ const DAY = 86_400
 
 // The same rules as src/feedback/message.ts. tests/feedback.test.ts compares them.
 const TYPES = ['idea', 'problem', 'other']
-const ABOUT = ['app', 'board', 'worksheet', 'graph', 'story']
+const ABOUT = ['app', 'board', 'worksheet', 'graph', 'story', 'topic']
 
 function check(body) {
   if (body.length > 10_000) return null

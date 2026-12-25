@@ -22,6 +22,7 @@
   --color-tangerine: #e4631b;
   --color-plum: #7b3c8c;
   --color-sunshine: #f3b61f;
+  --color-gumleaf: #5b8c3e;
 
   --color-alert: #a3271b;
 }
@@ -118,6 +119,38 @@
       padding-bottom: calc(1rem + env(safe-area-inset-bottom));
       border-radius: 0;
     }
+  }
+  /* One of a row of options. The radio button inside is hidden, so this shows its state. */
+  .choice {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0.25rem 0.5rem;
+    border: 2px solid var(--color-line);
+    border-radius: 8px;
+    background: var(--color-paper);
+    line-height: 1.2;
+    text-align: center;
+    cursor: pointer;
+  }
+  .choice:has(:checked) {
+    border-color: var(--color-ink);
+    background: var(--color-ink);
+    color: white;
+    font-weight: 650;
+  }
+  .choice:has(:focus-visible) {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+  /* Four choices sit two by two on a phone. */
+  .make-choice fieldset > div {
+    flex-wrap: wrap;
+  }
+  .make-choice .choice {
+    flex-basis: 9rem;
   }
   .link {
     text-decoration: underline;
