@@ -3,6 +3,7 @@ import { useRecordings } from '../../speech/useRecordings.ts'
 import { speak, stopSpeaking } from '../../speech/voice.ts'
 import type { Item } from '../../storage/types.ts'
 import { isBlank } from './grid.ts'
+import { useBoardRecordings } from './recordings.ts'
 import { SquareFace } from './SquareFace.tsx'
 
 /**
@@ -16,6 +17,8 @@ export function TapView({ item }: { item: Item<'board'> }) {
   const recordings = useRecordings(useMemo(() => cells.map((square) => square.sound), [cells]))
 
   useEffect(() => stopSpeaking, [])
+  // For a board opened before the editor had finished. It runs on opening, never on a tap.
+  useBoardRecordings(item)
 
   const tap = (at: number) => {
     const mine = ++turn.current

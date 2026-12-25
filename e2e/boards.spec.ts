@@ -33,6 +33,19 @@ test('a teacher makes a board, and a student hears it without internet', async (
   await expect(page.getByRole('button', { name: 'Row 1, column 2, drizzlebop' })).toBeVisible()
   await expectAccessible(page)
 
+  // The recording is fetched just after the teacher stops typing.
+  const saved = () =>
+    page.evaluate(
+      () =>
+        new Promise<string>((done) => {
+          const open = indexedDB.open('teachers-pet')
+          open.onsuccess = () => {
+            const all = open.result.transaction('items').objectStore('items').getAll()
+            all.onsuccess = () => done(JSON.stringify(all.result))
+          }
+        }),
+    )
+  await expect.poll(saved).toMatch(/"sound":"/)
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined))
   await page.reload()
   await context.setOffline(true)
@@ -49,17 +62,6 @@ test('a teacher makes a board, and a student hears it without internet', async (
   await expectAccessible(page)
   const rain = page.getByRole('button', { name: 'rain' })
   await expect(rain.locator('img')).toBeVisible()
-  const saved = () =>
-    page.evaluate(
-      () =>
-        new Promise<string>((done) => {
-          const open = indexedDB.open('teachers-pet')
-          open.onsuccess = () => {
-            const all = open.result.transaction('items').objectStore('items').getAll()
-            all.onsuccess = () => done(JSON.stringify(all.result))
-          }
-        }),
-    )
   const before = await saved()
   await rain.click()
   await page.getByRole('button', { name: 'drizzlebop' }).click()
