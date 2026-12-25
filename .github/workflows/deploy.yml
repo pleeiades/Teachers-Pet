@@ -1,0 +1,60 @@
+name: Deploy
+
+# Every merge to main is checked again, built once, and published to the test site.
+# The same files then go to the live site. See docs/deployment.md.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check
+    uses: ./.github/workflows/check.yml
+
+  build:
+    name: Build
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: dist
+          if-no-files-found: error
+
+  # Each site is skipped until its role is saved as a repository variable.
+  test:
+    name: Test site
+    needs: build
+    if: vars.TEST_ROLE_ARN != ''
+    permissions:
+      contents: read
+      id-token: write # to sign in to AWS
+    uses: ./.github/workflows/publish.yml
+    with:
+      site: test
+      role: ${{ vars.TEST_ROLE_ARN }}
+
+  live:
+    name: Live site
+    needs: test
+    if: vars.LIVE_ROLE_ARN != ''
+    permissions:
+      contents: read
+      id-token: write # to sign in to AWS
+    uses: ./.github/workflows/publish.yml
+    with:
+      site: live
+      role: ${{ vars.LIVE_ROLE_ARN }}

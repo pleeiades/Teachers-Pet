@@ -1,7 +1,7 @@
 /**
  * Security headers for every response. `npm run preview` serves them locally so
- * the browser tests run under the real policy, and the CloudFront Function
- * should be generated from this file when the AWS setup is built.
+ * the browser tests run under the real policy. deploy/site.yaml repeats them for
+ * AWS, and each site's stack must be updated by hand before a change here can go live.
  */
 const contentSecurityPolicy = [
   "default-src 'none'",
