@@ -94,5 +94,5 @@ for (const [word, written] of recordedWords(index)) {
 if (new Set(list.map(({ name }) => name)).size !== list.length) throw new Error('Two recordings share a name')
 mkdirSync(join(ROOT, 'library'), { recursive: true })
 writeFileSync(join(ROOT, 'library/voice-list.json'), JSON.stringify(list, null, 1))
-const letters = list.reduce((sum, { text, ssml }) => sum + (text ?? ssml!.replace(/<[^>]+>/g, '')).length, 0)
+const letters = list.reduce((sum, { text, word }) => sum + (text ?? word).length, 0)
 console.log(`${list.length} recordings, ${letters} characters.`)
