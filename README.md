@@ -1,8 +1,8 @@
 # Teacher's Pet
 
 A web app that helps primary school teachers make, adapt and track classroom materials. Everything a
-teacher makes stays in their own browser. There are no accounts, analytics or servers that hold their work. Teachers can choose to send feedback,
-which never includes saved work.
+teacher makes stays in their own browser. There are no accounts, analytics or servers that hold their work.
+Teachers can choose to send feedback, which never includes saved work.
 
 The home page, on-device storage, encrypted backup, ALD boards and progress graphs are built. Maths
 worksheets and Social Stories are next.
