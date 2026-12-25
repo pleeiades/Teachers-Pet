@@ -16,8 +16,32 @@ on:
 permissions: {}
 
 jobs:
+  # When two merges land close together, the older one can finish its checks last. Without this,
+  # it would replace the newer version. The checks take minutes, so nothing newer can overtake
+  # between this job and the next.
+  newest:
+    name: Newest version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      publish: ${{ steps.compare.outputs.publish }}
+    steps:
+      - id: compare
+        run: |
+          MAIN=$(git ls-remote --exit-code "$REPOSITORY" refs/heads/main)
+          if [[ $MAIN == "$COMMIT"* ]]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Not published, because main has a newer version with its own deploy."
+          fi
+        env:
+          COMMIT: ${{ github.sha }}
+          REPOSITORY: ${{ github.server_url }}/${{ github.repository }}
+
   publish:
     name: Publish
+    needs: newest
+    if: needs.newest.outputs.publish == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -26,7 +50,8 @@ jobs:
     environment:
       name: ${{ inputs.site }}
       url: ${{ steps.publish.outputs.url }}
-    # A newer merge replaces an older one that is still waiting. publish.sh is safe to interrupt.
+    # A newer merge replaces an older one that is still waiting, such as for approval. publish.sh is
+    # safe to interrupt.
     concurrency:
       group: publish-${{ inputs.site }}
       cancel-in-progress: true
