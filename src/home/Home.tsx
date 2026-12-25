@@ -7,6 +7,7 @@ import { isStudentRecord } from '../storage/sensitivity.ts'
 import { TOOLS, toolFor } from '../tools/registry.ts'
 import { SafeKeeping } from './SafeKeeping.tsx'
 import { Tray } from './Tray.tsx'
+import { Whiteboards } from './Whiteboards.tsx'
 
 export function Home() {
   const recent = useLiveQuery(() => recentItems(5, (item) => !isStudentRecord(item)))
@@ -20,6 +21,8 @@ export function Home() {
           </li>
         ))}
       </ul>
+
+      <Whiteboards />
 
       <div className="mt-12 grid gap-10 lg:grid-cols-[1fr_22rem] lg:gap-16">
         <section aria-labelledby="recent">

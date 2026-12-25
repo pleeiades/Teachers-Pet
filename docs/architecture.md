@@ -79,6 +79,12 @@ older backups.
 
 An editor can fill the screen: give its outer element the `full-screen` class, and the frame around it hides.
 
+## Add a whiteboard screen
+
+A whiteboard screen is something the whole class watches, and it makes no saved work. Each has a folder in
+`src/whiteboard` and an entry in `src/whiteboard/screens.ts`, which gives it an address and a place on the home
+page. Wrap it in `WhiteboardFrame`, and call `useStayAwake` while it's running.
+
 ## Topic builder
 
 - One word list makes a board, flash cards, a word wall and worksheets. `sheets.ts` decides what goes on each
