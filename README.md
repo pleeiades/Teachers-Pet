@@ -37,9 +37,11 @@ The browser tests need Chromium once: `npx playwright install chromium`.
 | `src/storage` | The on-device database |
 | `src/backup` | Making, checking and restoring backups |
 | `build` | The service worker that makes the app work offline, and the extra files the PDF reader needs |
+| `deploy` | The AWS setup, and the scripts that publish to it |
 
 [docs/architecture.md](docs/architecture.md) covers the rules that protect teachers' data and how to add a
 tool. [docs/backup-format.md](docs/backup-format.md) describes the backup file.
+[docs/deployment.md](docs/deployment.md) covers how a change is checked and published.
 
 ## Credits
 
