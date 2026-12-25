@@ -60,6 +60,20 @@ The home page, list, rename, copy, delete, undo and backup then work without mor
 Once the app is released, a model change must also raise `SCHEMA` in `src/backup/contents.ts` and convert
 older backups.
 
+An editor can fill the screen: give its outer element the `full-screen` class, and the frame around it hides.
+
+## Maths worksheets
+
+- **The teacher's file is never stored.** Each page of a PDF or photo is redrawn as a flat JPEG, which drops
+  links, scripts, form fields and hidden text.
+- **pdf.js runs without WebAssembly**, because that would need a weaker Content Security Policy.
+  `build/pdf-reader-files.ts` ships its typefaces and slower JavaScript decoders. `deploy/check-site.ts`
+  fails if hosting doesn't serve `.mjs` files as JavaScript.
+- **Symbols are outlines, not text**, in `glyphs.ts`. The screen, print and PDF all draw the same shapes.
+- **Undo lasts until the worksheet is closed.** Only where symbols ended up is saved, never when a
+  student placed them.
+- **PDFs are written by `writePdf.ts`** and leave out the title, because it can contain a student's name.
+
 ## Progress graphs
 
 - A group is a name shared by graphs, not a record of its own. Graphs with the same group and skill are

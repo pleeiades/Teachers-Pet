@@ -7,3 +7,8 @@ declare module 'react' {
     [name: `--${string}`]: string | undefined
   }
 }
+
+declare global {
+  /** Folder of extra files for pdf.js, from build/pdf-reader-files.ts. */
+  const __PDF_READER_FILES__: string
+}

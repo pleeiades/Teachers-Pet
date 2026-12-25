@@ -9,7 +9,7 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
   const openTool = route.page === 'tool' || route.page === 'item' ? route.tool : null
   return (
     <div className="flex min-h-dvh flex-col pb-[calc(4.25rem+env(safe-area-inset-bottom))] md:pb-0">
-      <header className="border-b border-line bg-paper pt-[env(safe-area-inset-top)]">
+      <header className="shell-frame border-b border-line bg-paper pt-[env(safe-area-inset-top)]">
         <div className="mx-auto flex max-w-6xl items-center gap-6 px-4 md:px-8">
           <a href="#/" className="flex min-h-14 items-center gap-2.5 text-lg font-bold whitespace-nowrap">
             <img src="/icon.svg" alt="" className="size-8 rounded-md" />
@@ -34,7 +34,7 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
       </header>
       <UpdateBar />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 md:px-8 md:py-12">{children}</main>
-      <footer className="mx-auto w-full max-w-6xl px-4 pb-8 text-sm text-quiet md:px-8">
+      <footer className="shell-frame mx-auto w-full max-w-6xl px-4 pb-8 text-sm text-quiet md:px-8">
         <a href="#/feedback" className="link mb-2 flex min-h-11 w-fit items-center text-base text-ink">
           Send an idea or a problem
         </a>
@@ -87,7 +87,7 @@ function BottomBar({ route }: { route: Route }) {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-10 flex border-t border-line bg-paper pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="shell-frame fixed inset-x-0 bottom-0 z-10 flex border-t border-line bg-paper pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       {tabs.map((tab) => (
         <a
@@ -110,7 +110,7 @@ function BottomBar({ route }: { route: Route }) {
 function UpdateBar() {
   if (!useUpdateReady()) return null
   return (
-    <div role="status" className="border-b border-line bg-paper">
+    <div role="status" className="shell-frame border-b border-line bg-paper">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2 md:px-8">
         A new version of Teacher’s Pet is ready. Your saved work stays as it is.
         <button className="button button-small" onClick={switchToNewVersion}>

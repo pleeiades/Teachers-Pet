@@ -38,7 +38,7 @@ export async function sampleContents(createdAt = Date.UTC(2026, 11, 1)): Promise
     item(2, 'worksheet', 'Adding to 20', {
       pages: [{ image: image(1), width: 210, height: 297 }],
       symbolSize: 0.05,
-      marks: [{ id: id(800), page: 0, symbol: '7', x: 0.4, y: 0.25 }],
+      marks: [{ id: id(800), page: 0, symbol: '7', x: 0.4, y: 0.25, size: 0.05 }],
     }),
     item(3, 'graph', 'Oral reading, Term 4', {
       measure: 'Words read correctly',
