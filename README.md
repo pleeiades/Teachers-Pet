@@ -5,7 +5,7 @@ teacher makes stays in their own browser. There are no accounts, analytics or se
 Teachers can choose to send feedback, which never includes saved work.
 
 The home page, on-device storage, encrypted backup and all five tools are built: the topic builder,
-ALD boards, maths worksheets, progress graphs and Social Stories.
+ALD boards, fill-in worksheets, progress graphs and Social Stories.
 There’s also a noise meter to show on the whiteboard.
 
 ## Run it
@@ -59,6 +59,7 @@ tool. [docs/picture-library.md](docs/picture-library.md) covers the pictures.
   [CC BY-NC-SA](https://creativecommons.org/licenses/by-nc-sa/4.0/).
 - Backup word list: adapted from the [EFF short wordlist](https://www.eff.org/dice),
   [CC BY 3.0 US](https://creativecommons.org/licenses/by/3.0/us/).
-- Maths symbols: outlines from [Andika](https://software.sil.org/andika/), © SIL Global,
-  [SIL Open Font License 1.1](https://openfontlicense.org).
+- Worksheet fonts: [Andika](https://software.sil.org/andika/), © SIL Global,
+  [Comic Neue](http://comicneue.com), © The Comic Neue Project Authors, and Arimo, © The Arimo Project Authors,
+  all under the [SIL Open Font License 1.1](https://openfontlicense.org).
 - PDF reading: [PDF.js](https://mozilla.github.io/pdf.js/), Apache License 2.0.

@@ -19,11 +19,11 @@ interface Props {
 export function TopBar({ title, undo, redo, onPrint, menu }: Props) {
   return (
     <div className="flex items-center gap-1 border-b border-line bg-paper px-1 pt-[env(safe-area-inset-top)] md:gap-2 md:px-3">
-      <a href="#/worksheets" className="bar-button" aria-label="Back to Maths worksheets">
+      <a href="#/worksheets" className="bar-button" aria-label="Back to Fill-in worksheets">
         {backIcon}
         <span className="hidden md:inline">Back</span>
       </a>
-      <PageTitle tab={`${title} | Teacher’s Pet`} className="min-w-0 flex-1 truncate text-lg! md:text-xl!">
+      <PageTitle tab="Worksheet | Teacher’s Pet" className="min-w-0 flex-1 truncate text-lg! md:text-xl!">
         {title}
       </PageTitle>
       <button className="bar-button" aria-label="Undo" disabled={!undo} onClick={undo}>

@@ -5,8 +5,11 @@ import { ASSET_TYPES, type Asset, type Item, type Student } from '../storage/typ
 import { KINDS, assetIdsIn, modelFor } from '../tools/models.ts'
 import { BackupError, MAX_BACKUP_BYTES } from './format.ts'
 
-/** Raise this when any tool's model changes, and convert older contents in `unpack`. */
-const SCHEMA = 1
+/**
+ * Raise this when any tool's model changes, and convert older contents in `unpack`.
+ * 2 added a worksheet's look. Older ones need no change, because the look can be left out.
+ */
+const SCHEMA = 2
 
 export interface BackupContents {
   createdAt: number
