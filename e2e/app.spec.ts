@@ -29,6 +29,7 @@ async function restoreSample(page: Page) {
 test('a new teacher sees an empty home page', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('What do you need today?')
+  await expect(page.getByText('Test site. Please use made-up names')).toBeVisible()
   await expect(page.getByRole('main').getByRole('link', { name: 'ALD boards Empty' })).toBeVisible()
   await expectAccessible(page)
 })

@@ -63,8 +63,8 @@ Until its variable exists, a site is skipped.
 **Choose the web address before anyone uses the live site.** Saved work belongs to the address, so changing it
 later strands that work. Make a certificate for it in `us-east-1`, then fill in `DomainName` and `CertificateArn`.
 
-**Fill in `src/privacy/contact.ts` before the live site opens.** Without it, the privacy page tells teachers the app
-is still being tested.
+**Fill in two files before the live site opens.** `src/app/site.ts` takes its address, or every page says it's a test
+site. `src/privacy/contact.ts` takes the privacy contact, or the privacy page says the app is still being tested.
 
 **For the live site, join CloudFront's Free plan** from the distribution's page in the console, so heavy traffic
 can't run up a bill. Then update the stack with the `WebAclArn` it made, so later updates keep it. The account
