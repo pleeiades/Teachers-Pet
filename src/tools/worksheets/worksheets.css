@@ -27,6 +27,17 @@
   overflow: visible;
 }
 
+/* As wide as it is high, with the picture whole inside it. */
+.glyph-picture {
+  width: var(--size);
+}
+.glyph-picture > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
 /* Hides the file box but keeps it reachable, so the label needs to show its focus. */
 .file-button {
   position: relative;
@@ -240,7 +251,27 @@
   font-weight: 600;
   --size: 0.95rem;
 }
+.key-picture {
+  grid-template-rows: 1fr auto;
+  min-width: 0;
+  padding: 0.25rem 0.125rem;
+}
+.key-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.75rem;
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.key-more {
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
 .keypad-empty {
+  grid-column: 1 / -2;
   flex-basis: 100%;
   padding: 0.5rem;
 }
@@ -271,6 +302,13 @@
 }
 [data-keypad='ticks'] .keypad-keys {
   grid-template-columns: repeat(6, 1fr);
+}
+[data-keypad='pictures'] .keypad-keys {
+  grid-template-columns: repeat(6, 1fr);
+}
+[data-keypad='pictures'] .key {
+  height: 4.25rem;
+  --size: 2.75rem;
 }
 /* Words take the room they need. */
 [data-keypad='words'] .keypad-keys {
@@ -364,11 +402,21 @@
     gap: 0.375rem;
     margin-top: 0.375rem;
   }
-  [data-keypad='letters'] {
+  [data-keypad='letters'],
+  [data-keypad='pictures'],
+  /* Room for all five names. */
+  .keypad:has(.keypad-tab:nth-child(5)) {
     --keypad-width: 20.5rem;
   }
   [data-keypad='letters'] .keypad-keys {
     grid-template-columns: repeat(6, 1fr);
+  }
+  [data-keypad='pictures'] .keypad-keys {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  [data-keypad='pictures'] .key {
+    height: 5rem;
+    --size: 3.25rem;
   }
   [data-keypad='ticks'] .keypad-keys {
     grid-template-columns: repeat(3, 1fr);
@@ -426,7 +474,7 @@
   .keypad-keys {
     flex: 1 0 100%;
   }
-  [data-keypad='maths'] {
+  .keypad[data-keypad] {
     --keypad-width: 24rem;
   }
   [data-keypad] .key {
@@ -436,11 +484,18 @@
   [data-keypad] .key-word {
     --size: 0.95rem;
   }
-  [data-keypad='letters'] {
+  .keypad[data-keypad='letters'] {
     --keypad-width: 32rem;
   }
   [data-keypad='letters'] .keypad-keys {
     grid-template-columns: repeat(12, 1fr);
+  }
+  [data-keypad='pictures'] .keypad-keys {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  [data-keypad='pictures'] .key {
+    height: 4.25rem;
+    --size: 2.75rem;
   }
   .keypad-hint {
     display: none;
@@ -482,6 +537,17 @@
   }
   .print-page:last-child {
     break-after: auto;
+  }
+  .print-credit {
+    position: absolute;
+    bottom: 4mm;
+    left: 50%;
+    padding: 0 1mm;
+    transform: translateX(-50%);
+    background: white;
+    font: 2mm/3mm Arial, Helvetica, sans-serif;
+    white-space: nowrap;
+    color: #444;
   }
   .print-sheet {
     position: absolute;

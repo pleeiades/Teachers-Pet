@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from 'react'
-import type { Mark } from './model.ts'
+import { heightOf } from './look.ts'
+import type { Mark, Stamp } from './model.ts'
 
 /** Moving less than this is a tap, because fingers wobble. */
 const TAP_DISTANCE = 8
 
-export interface Dragging {
-  symbol: string
+export interface Dragging extends Stamp {
   /** The symbol being moved, or null for a new one from the keypad. */
   mark: Mark | null
   /** Height on the screen, in pixels. */
@@ -54,7 +54,7 @@ export function useSymbolDrag({ page, scroller, keypad }: Areas, onDrop: (draggi
     moved.current = false
     if (event.button !== 0 || !event.isPrimary || !page.current) return
     const box = page.current.getBoundingClientRect()
-    const height = item.size * box.width
+    const height = heightOf(item) * box.width
     const from = { x: event.clientX, y: event.clientY }
     // A finger would hide the symbol, so it floats above the finger and lands where it's seen.
     const lift = event.pointerType === 'touch' ? height / 2 + 32 : 0
@@ -82,7 +82,7 @@ export function useSymbolDrag({ page, scroller, keypad }: Areas, onDrop: (draggi
       if (!moved.current) {
         if (Math.hypot(move.clientX - from.x, move.clientY - from.y) < TAP_DISTANCE) return
         moved.current = true
-        setDragging({ symbol: item.symbol, mark: item.mark, height })
+        setDragging({ ...item, height })
       }
       position.current = { x: move.clientX + grab.x, y: move.clientY + grab.y }
       setOverKeypad(whereIs(position.current.x, position.current.y).on === 'keypad')
@@ -93,7 +93,7 @@ export function useSymbolDrag({ page, scroller, keypad }: Areas, onDrop: (draggi
       finish()
       if (!moved.current) return
       const { x, y } = position.current
-      dropped.current({ symbol: item.symbol, mark: item.mark, height }, whereIs(x, y))
+      dropped.current({ ...item, height }, whereIs(x, y))
     }, { signal })
     addEventListener('pointercancel', (cancel) => mine(cancel) && finish(), { signal })
     addEventListener('keydown', (key) => key.key === 'Escape' && finish(), { signal })

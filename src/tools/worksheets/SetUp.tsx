@@ -1,7 +1,9 @@
 import { useId, useState } from 'react'
 import { Dialog } from '../../app/Dialog.tsx'
 import { attempt } from '../../app/toast.ts'
+import { AssetImage } from '../../storage/AssetImage.tsx'
 import { changeItem } from '../../storage/items.ts'
+import { ChoosePictures } from './ChoosePictures.tsx'
 import { Glyph } from './Glyph.tsx'
 import { COLOURS, FONTS, FIRST_LOOK } from './look.ts'
 import { KEYPADS, MAX_WORD, MAX_WORDS, type Look } from './model.ts'
@@ -11,6 +13,7 @@ export const KEYPAD_NAMES: Record<Look['keypads'][number], { name: string; holds
   maths: { name: 'Maths', holds: '0 to 9, + − × ÷ and =' },
   letters: { name: 'Letters', holds: 'a to z, capitals and punctuation' },
   words: { name: 'Words', holds: 'Whole words that you type in' },
+  pictures: { name: 'Pictures', holds: 'ALD symbols, or your own pictures' },
   ticks: { name: 'Ticks', holds: 'Ticks, crosses, circles, dots and lines' },
 }
 
@@ -26,7 +29,10 @@ interface Props {
 export function SetUp({ id, look, starting, onClose }: Props) {
   const [typed, setTyped] = useState(look.words.join('\n'))
   const [left, setLeft] = useState<string[]>([])
+  const [choosing, setChoosing] = useState(false)
   const wordsId = useId()
+
+  const pictures = look.pictures ?? []
 
   const change = (update: (look: Look) => Partial<Look>) =>
     void attempt(
@@ -101,6 +107,31 @@ export function SetUp({ id, look, starting, onClose }: Props) {
               `Not added: ${left.slice(0, 3).join(', ')}${left.length > 3 ? ' and others' : ''}. There’s room for ${MAX_WORDS} words of up to ${MAX_WORD} letters.`}
           </p>
         </div>
+      )}
+
+      {look.keypads.includes('pictures') && (
+        <div className="mt-4">
+          <h3 className="font-semibold">Pictures</h3>
+          {pictures.length > 0 && (
+            <ul className="mt-1.5 flex flex-wrap gap-1.5">
+              {pictures.map(({ name, picture }) => (
+                <li key={picture.image} className="size-12 rounded border border-line p-0.5">
+                  <AssetImage id={picture.image} alt={name} className="h-full w-full object-contain" />
+                </li>
+              ))}
+            </ul>
+          )}
+          <button className="button button-small mt-2" onClick={() => setChoosing(true)}>
+            {pictures.length > 0 ? 'Change the pictures' : 'Choose pictures'}
+          </button>
+        </div>
+      )}
+      {choosing && (
+        <ChoosePictures
+          pictures={pictures}
+          onChange={(update) => change((current) => ({ pictures: update(current.pictures ?? []) }))}
+          onClose={() => setChoosing(false)}
+        />
       )}
 
       <Options

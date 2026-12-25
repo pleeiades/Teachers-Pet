@@ -8,9 +8,9 @@ export async function createWorksheet(): Promise<string> {
   const saved = await listItems('worksheet')
   const empty = saved.find((item) => item.data.pages.length === 0)
   if (empty) return empty.id
-  // Starts from the last set-up, except its words, which belong to that worksheet.
+  // Starts from the last set-up, except its words and pictures, which belong to that worksheet.
   const last = saved[0]?.data.look ?? FIRST_LOOK
-  const keypads = last.keypads.filter((keypad) => keypad !== 'words')
+  const keypads = last.keypads.filter((keypad) => keypad !== 'words' && keypad !== 'pictures')
   const item = await createItem({
     kind: 'worksheet',
     title: 'New worksheet',
@@ -18,7 +18,7 @@ export async function createWorksheet(): Promise<string> {
       pages: [],
       symbolSize: DEFAULT_SIZE,
       marks: [],
-      look: { ...last, keypads: keypads.length > 0 ? keypads : FIRST_LOOK.keypads, words: [] },
+      look: { ...last, keypads: keypads.length > 0 ? keypads : FIRST_LOOK.keypads, words: [], pictures: [] },
     },
   })
   return item.id

@@ -5,6 +5,7 @@ import { fileKind, titleFrom } from '../src/tools/worksheets/importFiles.ts'
 import { FIRST_LOOK } from '../src/tools/worksheets/look.ts'
 import { worksheetModel, type Mark } from '../src/tools/worksheets/model.ts'
 import { placeOnA4 } from '../src/tools/worksheets/paper.ts'
+import { addPictures } from '../src/tools/worksheets/pictures.ts'
 import { readWords } from '../src/tools/worksheets/words.ts'
 
 const mark = (id: string, change: Partial<Mark> = {}): Mark => ({
@@ -92,6 +93,25 @@ describe('what is saved', () => {
     expect(worksheetModel.check(chosen, 'data')).toEqual(chosen)
     expect(() => worksheetModel.check({ ...older, look: { ...FIRST_LOOK, keypads: [] } }, 'data')).toThrow('is empty')
     expect(() => worksheetModel.check({ ...older, look: { ...FIRST_LOOK, colour: 'pink' } }, 'data')).toThrow()
+  })
+
+  it('keeps every picture in use, on the keypad or only on the page', () => {
+    const picture = (letter: string) => ({ image: letter.repeat(64), arasaacId: 2239 })
+    const data = {
+      ...older,
+      look: { ...FIRST_LOOK, keypads: ['pictures' as const], pictures: [{ name: 'bee', picture: picture('b') }] },
+      marks: [mark(id, { symbol: 'coat', picture: picture('c') })],
+    }
+    expect(worksheetModel.check(data, 'data')).toEqual(data)
+    expect(worksheetModel.assetIds(data)).toEqual(['a', 'b', 'c'].map((letter) => letter.repeat(64)))
+  })
+
+  it('adds pictures once each, naming the teacher’s own', () => {
+    const own = (letter: string) => ({ name: '', picture: { image: letter.repeat(64), arasaacId: null } })
+    const list = addPictures(addPictures([], [own('a')]), [own('a'), own('b')])
+    expect(list.map((each) => each.name)).toEqual(['My picture 1', 'My picture 2'])
+    const many = Array.from({ length: 50 }, (_, i) => ({ name: 'x', picture: { image: String(i), arasaacId: null } }))
+    expect(addPictures(list, many)).toHaveLength(40)
   })
 
   it('counts as a student record once it has answers', () => {

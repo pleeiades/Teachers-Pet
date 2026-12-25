@@ -8,8 +8,9 @@ import { BackupError, MAX_BACKUP_BYTES } from './format.ts'
 /**
  * Raise this when any tool's model changes, and convert older contents in `unpack`.
  * 2 added a worksheet's look. Older ones need no change, because the look can be left out.
+ * 3 added a worksheet's pictures. They can be left out too.
  */
-const SCHEMA = 2
+const SCHEMA = 3
 
 export interface BackupContents {
   createdAt: number

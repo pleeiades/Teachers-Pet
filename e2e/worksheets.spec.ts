@@ -1,10 +1,10 @@
 import type { Locator, Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { samplePdf } from '../tests/samplePdf.ts'
-import { expect, expectAccessible, test } from './fixtures.ts'
+import { expect, expectAccessible, givePictures, test } from './fixtures.ts'
 
 const pdf = (name: string, pages: string[]) => ({ name, mimeType: 'application/pdf', buffer: samplePdf(pages) })
-const key = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
+const key = (page: Page | Locator, name: string) => page.getByRole('button', { name, exact: true })
 const sheet = (page: Page, number = 1) => page.locator('.sheet', { has: page.getByAltText(`Worksheet page ${number}`) })
 const placed = (page: Page, symbol: string) => sheet(page).getByRole('button', { name: new RegExp(`^${symbol},`) })
 
@@ -172,6 +172,51 @@ test('letters, words and ticks can be placed in a chosen font and colour', async
   await page.goto('/#/')
   await expect(page.getByRole('main').getByRole('link', { name: 'Fill-in worksheets 1 worksheet' })).toBeVisible()
   await expect(page.getByRole('link', { name: /Adding to 20/ })).toHaveCount(0)
+})
+
+test('ALD symbols can be chosen, dragged on, saved and printed', async ({ page, hasTouch }) => {
+  await givePictures(page)
+  await page.goto('/#/boards')
+  await page.getByRole('button', { name: 'New board' }).click()
+  await page.getByRole('button', { name: 'Row 1, column 1, empty' }).click()
+  await page.getByLabel('Word', { exact: true }).fill('apple')
+  const first = page.getByRole('list', { name: 'Pictures' }).getByRole('button').first()
+  await expect(first).toHaveText(/apple/)
+  await first.click()
+  await expect(page.getByRole('button', { name: 'Remove the picture' })).toBeVisible()
+
+  await openWorksheet(page, ['Match the picture.'], async (dialog) => {
+    await dialog.getByRole('checkbox', { name: /^Pictures/ }).click()
+    await dialog.getByRole('button', { name: 'Choose pictures' }).click()
+    const chooser = page.getByRole('dialog', { name: 'Choose pictures' })
+    await chooser.getByRole('button', { name: 'Add this board’s pictures' }).click()
+    await expect(chooser.getByRole('button', { name: 'Take off apple' })).toBeVisible()
+    await chooser.getByRole('button', { name: 'Take off apple' }).click()
+    await chooser.getByLabel('Find a picture').fill('dog')
+    await chooser.getByRole('button', { name: 'dog', exact: true }).first().click()
+    await expect(chooser.getByRole('button', { name: 'Take off dog' })).toBeVisible()
+    await expectAccessible(page)
+    await key(chooser, 'Done').click()
+  })
+
+  await key(page, 'Pictures').click()
+  await expectAccessible(page)
+  await drag(page, hasTouch, await pointOn(key(page, 'dog picture'), 0.5, 0.5), await pointOn(sheet(page), 0.4, 0.4))
+  await expect(placed(page, 'dog picture')).toHaveCount(1)
+  await reopen(page)
+  const dog = placed(page, 'dog picture')
+  expect(await ink(page, dog.locator('img'))).toBeGreaterThan(200)
+
+  // Every picture has to be ready before the print window opens.
+  await page.evaluate(() => {
+    window.print = () => {
+      const pictures = [...document.querySelectorAll<HTMLImageElement>('.print-pages img')]
+      document.title = `Printed ${pictures.filter((each) => each.complete && each.naturalWidth > 0).length}`
+    }
+  })
+  await key(page, 'Print').click()
+  await expect(page).toHaveTitle('Printed 2')
+  await expect(page.locator('.print-credit')).toContainText('ARASAAC')
 })
 
 test('the keyboard can place, move and remove numbers', async ({ page }) => {

@@ -1,11 +1,11 @@
 import { type KeyboardEvent, type PointerEvent, type RefObject, useState } from 'react'
 import { binIcon, gripIcon } from './icons.tsx'
-import { LetterKeys, MathsKeys, TickKeys, WordKeys, type KeyProps } from './Keys.tsx'
+import { LetterKeys, MathsKeys, PictureKeys, TickKeys, WordKeys, type KeyProps } from './Keys.tsx'
 import type { Look } from './model.ts'
 import { KEYPAD_NAMES } from './SetUp.tsx'
 import { SIZES } from './sizes.ts'
 
-const KEYS = { maths: MathsKeys, letters: LetterKeys, words: WordKeys, ticks: TickKeys }
+const KEYS = { maths: MathsKeys, letters: LetterKeys, words: WordKeys, pictures: PictureKeys, ticks: TickKeys }
 
 interface Props extends KeyProps {
   ref: RefObject<HTMLDivElement | null>

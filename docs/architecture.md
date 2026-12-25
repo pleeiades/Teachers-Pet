@@ -152,10 +152,12 @@ the app's own layers and strips the styles from its buttons.
 - **pdf.js runs without WebAssembly**, because that would need a weaker Content Security Policy.
   `build/pdf-reader-files.ts` ships its typefaces and slower JavaScript decoders. `deploy/check-site.ts`
   fails if hosting doesn't serve `.mjs` files as JavaScript.
-- **Each worksheet has a look**: its keypads, words, font and colour. Worksheets made before there was a choice are
+- **Each worksheet has a look**: its keypads, words, pictures, font and colour. Worksheets made before there was a choice are
   saved without one, and `FIRST_LOOK` stands in for it. To add a keypad, start with `KEYPADS` in `model.ts`.
 - **A size is the height of a digit in every font.** `Glyph.tsx` draws for the screen and print, and `drawMark` in
   `look.ts` for the PDF. Change them together.
+- **Pictures are ALD symbols from the library or a saved board, or the teacher's own.** Each is drawn 2.5 times as
+  high as a digit. Any printed page or PDF page with a library picture carries ARASAAC's credit.
 - **Answers are a student record**, because letters can spell a name. A worksheet leaves the home page once it has
   any, and its title never goes in the browser tab.
 - **Undo lasts until the worksheet is closed.** Only where symbols ended up is saved, never when a

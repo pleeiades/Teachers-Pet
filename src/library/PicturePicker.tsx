@@ -8,6 +8,8 @@ export interface PickedPicture {
   image: string
   /** ARASAAC's number for it, or null for the teacher's own. */
   arasaacId: number | null
+  /** The library's name for it. Blank for the teacher's own. */
+  name: string
 }
 
 const FIRST = 12
@@ -29,7 +31,8 @@ export function PicturePicker({
 }: {
   word?: string
   writing?: string
-  chosen: number | null
+  /** The library's number for the picture in use, or several. */
+  chosen: number | null | readonly (number | null)[]
   onPick: (picture: PickedPicture) => void
 }) {
   const library = useLibrary()
@@ -55,14 +58,14 @@ export function PicturePicker({
     setLimit(FIRST)
   }
 
-  const pick = async (save: () => Promise<string>, arasaacId: number | null, failed: string) => {
+  const pick = async (save: () => Promise<string>, arasaacId: number | null, name: string, failed: string) => {
     const turn = ++latest.current
     setBusy(true)
     setProblem(null)
     try {
       const image = await save()
       // A slow picture must not replace one chosen after it.
-      if (turn === latest.current) onPick({ image, arasaacId })
+      if (turn === latest.current) onPick({ image, arasaacId, name })
     } catch (error) {
       console.warn(error)
       if (turn === latest.current) setProblem(failed)
@@ -129,11 +132,12 @@ export function PicturePicker({
             <li key={picture.id}>
               <Result
                 picture={picture}
-                chosen={picture.id === chosen}
+                chosen={Array.isArray(chosen) ? chosen.includes(picture.id) : picture.id === chosen}
                 onPick={() =>
                   void pick(
                     () => savePicture(picture.id),
                     picture.id,
+                    picture.name,
                     'That picture couldn’t be added. Check the internet and try again.',
                   )
                 }
@@ -159,7 +163,7 @@ export function PicturePicker({
               const file = event.target.files?.[0]
               event.target.value = ''
               if (file) {
-                void pick(() => savePhoto(file), null, 'That file couldn’t be used. Choose a JPEG, PNG or WebP picture.')
+                void pick(() => savePhoto(file), null, '', 'That file couldn’t be used. Choose a JPEG, PNG or WebP picture.')
               }
             }}
           />

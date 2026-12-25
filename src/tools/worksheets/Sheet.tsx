@@ -1,7 +1,7 @@
 import type { KeyboardEvent, MouseEvent, PointerEvent, RefObject } from 'react'
 import { AssetImage } from '../../storage/AssetImage.tsx'
 import { Glyph, markStyle } from './Glyph.tsx'
-import { COLOURS, nameOf } from './look.ts'
+import { COLOURS, heightOf, labelOf } from './look.ts'
 import type { Look, Mark, WorksheetPage } from './model.ts'
 
 interface Props {
@@ -49,7 +49,7 @@ export function Sheet(props: Props) {
       const down = event.clientY - box.top - mark.y * box.height
       const beside = Math.max(0, Math.abs(across) - (widths.get(mark.id) ?? 0) / 2)
       const distance = Math.hypot(beside, down)
-      const reach = Math.max(REACH, (mark.size * box.width) / 2) * Math.SQRT2
+      const reach = Math.max(REACH, (heightOf(mark) * box.width) / 2) * Math.SQRT2
       if (distance <= reach && (!best || distance < best.distance)) best = { mark, distance }
     }
     return best?.mark ?? null
@@ -93,14 +93,14 @@ export function Sheet(props: Props) {
           className="mark"
           data-id={mark.id}
           style={markStyle(mark)}
-          aria-label={`${nameOf(mark.symbol)}, ${Math.round(mark.x * 100)}% across and ${Math.round(mark.y * 100)}% down`}
+          aria-label={`${labelOf(mark)}, ${Math.round(mark.x * 100)}% across and ${Math.round(mark.y * 100)}% down`}
           aria-pressed={mark.id === selected}
           data-lifted={mark.id === lifted || undefined}
           autoFocus={mark.id === focusOn}
           onFocus={(event) => event.currentTarget.matches(':focus-visible') && onSelect(mark.id)}
           onKeyDown={(event) => keyDown(event, mark)}
         >
-          <Glyph symbol={mark.symbol} font={look.font} />
+          <Glyph symbol={mark.symbol} picture={mark.picture} font={look.font} />
         </button>
       ))}
     </div>
