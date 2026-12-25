@@ -21,7 +21,7 @@ export function PrivacyPage() {
               <strong>What students tap.</strong> It isn’t recorded anywhere, even on the device.
             </li>
             <li>
-              <strong>Words read aloud.</strong> The voice is one already on your device.
+              <strong>Words read aloud.</strong> They’re spoken on your device, and never sent to a voice company.
             </li>
           </ul>
           <p>There are no accounts, ads, cookies or tracking.</p>
@@ -61,8 +61,8 @@ export function PrivacyPage() {
           <h3 className="pt-2 font-semibold">Requests for the app and its pictures</h3>
           <p>
             Like any website, ours is sent your internet address and told which files to load. That includes
-            the library pictures you look at, but not the words you search for. The site runs on Amazon Web
-            Services, and we don’t keep a record of visits.
+            the library pictures and recorded words you use, but not what you type. The site runs on Amazon
+            Web Services, and we don’t keep a record of visits.
           </p>
         </Section>
 
