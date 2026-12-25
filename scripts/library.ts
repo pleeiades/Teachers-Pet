@@ -17,6 +17,16 @@ const PICTURES = join(ROOT, 'library/pictures')
 /** Few at a time, because ARASAAC is a free public service. */
 const AT_ONCE = 4
 
+const LARGEST_PICTURE = 2 * 1024 * 1024
+
+/** Numbers become file names and addresses, so nothing else may get through. */
+function pictureNumber(value: unknown): number {
+  if (!Number.isSafeInteger(value) || Number(value) < 1) throw new Error(`${value} is not a picture number`)
+  return Number(value)
+}
+
+const isText = (value: unknown): value is string => typeof value === 'string'
+
 interface ArasaacPicture {
   _id: number
   keywords: { keyword?: string }[]
@@ -31,13 +41,13 @@ async function buildIndex() {
   const all = (await response.json()) as ArasaacPicture[]
   const suitable = all.filter((picture) => !picture.sex && !picture.violence).sort((a, b) => a._id - b._id)
 
-  const tags = [...new Set(suitable.flatMap((picture) => picture.tags))].sort()
+  const tags = [...new Set(suitable.flatMap((picture) => picture.tags.filter(isText)))].sort()
   const tagNumber = new Map(tags.map((tag, i) => [tag, i]))
   const pictures: PictureIndex['pictures'] = []
   for (const { _id, keywords, tags: own } of suitable) {
-    const words = new Set(keywords.map(({ keyword }) => keyword?.replace(/[|\s]+/g, ' ').trim()))
+    const words = new Set(keywords.map(({ keyword }) => isText(keyword) && keyword.replace(/[|\s]+/g, ' ').trim()))
     const named = [...words].filter(Boolean).join('|')
-    if (named) pictures.push([_id, named, [...new Set(own)].map((tag) => tagNumber.get(tag)!)])
+    if (named) pictures.push([pictureNumber(_id), named, [...new Set(own.filter(isText))].map((tag) => tagNumber.get(tag)!)])
   }
   const credit =
     'Words and pictures by Sergio Palao for ARASAAC (https://arasaac.org), property of the Government of Aragón, CC BY-NC-SA'
@@ -58,7 +68,8 @@ async function copyPicture(id: number) {
       const response = await fetch(url, { signal: AbortSignal.timeout(30_000) })
       if (!response.ok) throw new Error(`answered ${response.status}`)
       const bytes = Buffer.from(await response.arrayBuffer())
-      if (bytes.readUInt32BE(0) !== 0x89504e47) throw new Error('is not a PNG')
+      if (bytes.length > LARGEST_PICTURE) throw new Error('is too large')
+      if (bytes.length < 8 || bytes.readUInt32BE(0) !== 0x89504e47) throw new Error('is not a PNG')
       // Renamed once complete, so stopping part-way never leaves half a picture.
       const file = join(PICTURES, `${id}.png`)
       writeFileSync(`${file}.part`, bytes)
@@ -74,7 +85,7 @@ async function copyPicture(id: number) {
 async function copyPictures(only: number[]) {
   const { pictures } = JSON.parse(readFileSync(INDEX, 'utf8')) as PictureIndex
   mkdirSync(PICTURES, { recursive: true })
-  const known = pictures.map(([id]) => id)
+  const known = pictures.map(([id]) => pictureNumber(id))
   const wanted = only.length > 0 ? known.filter((id) => only.includes(id)) : known
   const waiting = wanted.filter((id) => !existsSync(join(PICTURES, `${id}.png`)))
   console.log(`${wanted.length - waiting.length} pictures already copied, ${waiting.length} to go.`)
