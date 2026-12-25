@@ -48,14 +48,20 @@ const guarded = () => (history.state as { studentGuard?: boolean } | null)?.stud
 
 let leaving = false
 
-/** Adds a spare step to the browser's history, so Back or an edge swipe lands on this page again. */
+/**
+ * Adds a spare step to the browser's history, so Back or an edge swipe lands on this page again.
+ * On a slow device, a reload straight after Back can lose the spare step but keep its mark. Back then
+ * reaches the teacher's page, so a second check returns to this one.
+ */
 function useBackGuard(on: boolean) {
   const [address] = useState(() => location.href)
   useEffect(() => {
     if (!on) return
     leaving = false
     const guard = () => {
-      if (!leaving && !guarded() && location.href === address) history.pushState({ studentGuard: true }, '')
+      if (leaving) return
+      if (location.href !== address) location.assign(address)
+      else if (!guarded()) history.pushState({ studentGuard: true }, '')
     }
     guard()
     addEventListener('popstate', guard)
@@ -65,8 +71,14 @@ function useBackGuard(on: boolean) {
 
 /** Replaces both steps, so the teacher's own Back button doesn't return to the student's page. */
 function leave(href: string) {
-  if (!guarded()) return location.replace(href)
   leaving = true
-  addEventListener('popstate', () => location.replace(href), { once: true })
+  if (!guarded()) return location.replace(href)
+  const address = location.href
+  const open = () => {
+    // Without the spare step, this is already the teacher's page before it, which must stay.
+    if (location.href === address) location.replace(href)
+    else location.assign(href)
+  }
+  addEventListener('popstate', open, { once: true })
   history.back()
 }
