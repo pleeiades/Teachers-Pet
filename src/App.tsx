@@ -3,6 +3,7 @@ import { ErrorBoundary } from './app/ErrorBoundary.tsx'
 import { parseRoute, useHash, type Route } from './app/router.ts'
 import { Shell } from './app/Shell.tsx'
 import { BackupPage } from './backup/BackupPage.tsx'
+import { FeedbackPage } from './feedback/FeedbackPage.tsx'
 import { Home } from './home/Home.tsx'
 import { ItemPage } from './tools/ItemPage.tsx'
 import { ToolPage } from './tools/ToolPage.tsx'
@@ -27,6 +28,8 @@ function CurrentPage({ route }: { route: Route }) {
       return <Home />
     case 'backup':
       return <BackupPage />
+    case 'feedback':
+      return <FeedbackPage />
     case 'tool':
       return route.tool.Page ? <route.tool.Page /> : <ToolPage tool={route.tool} />
     case 'item': {
