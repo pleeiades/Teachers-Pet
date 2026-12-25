@@ -33,6 +33,11 @@ export async function giveVoice(page: Page, lasts = 50) {
     const spoken: string[] = []
     const voice = (name: string, lang: string, localService: boolean) => ({ name, lang, localService, default: false })
     Object.assign(window, { spoken })
+    const play = HTMLMediaElement.prototype.play
+    HTMLMediaElement.prototype.play = function () {
+      spoken.push('Recording')
+      return play.call(this)
+    }
     Object.defineProperty(window, 'SpeechSynthesisUtterance', {
       value: class {
         onend?: () => void
@@ -59,12 +64,22 @@ export async function giveVoice(page: Page, lasts = 50) {
 
 export const spoken = (page: Page) => page.evaluate(() => (window as unknown as { spoken: string[] }).spoken)
 
-/** Stands in for the copied pictures, which aren't kept in the repository. */
+/** Stands in for the copied pictures and recorded words, which aren't kept in the repository. */
 export async function givePictures(page: Page) {
   const { assets } = await sampleContents()
   await page.route('**/library/pictures/*.png', (route) =>
     route.fulfill({ contentType: 'image/png', body: Buffer.from(assets[0]!.bytes) }),
   )
+  await page.route('**/library/voice/olivia/*.mp3', (route) =>
+    route.fulfill({ contentType: 'audio/mpeg', body: silence(route.request().url()) }),
+  )
+}
+
+/** Half a second of silence as an MP3. The note after the sound makes each one a different file. */
+function silence(note: string): Buffer {
+  const frame = Buffer.alloc(96)
+  frame.set([0xff, 0xf3, 0x44, 0xc0])
+  return Buffer.concat([...Array<Buffer>(20).fill(frame), Buffer.from(note)])
 }
 
 export { expect }

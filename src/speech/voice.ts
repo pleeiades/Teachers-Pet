@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 
 /**
- * Reads words aloud with a voice stored on this device. Voices that work by
+ * Reads words aloud with a recording, or with a voice stored on this device. Voices that work by
  * sending the text to a company are never used, because a word can be a child's name.
  */
 
@@ -52,13 +52,42 @@ export function useVoice(): Voice {
 /** Kept here because some browsers drop an utterance nothing refers to, and stop mid-word. */
 let speaking: SpeechSynthesisUtterance | null = null
 
-/** Says the words, cutting off anything still being said. `onDone` runs once, however it ends. */
-export function speak(words: string, onDone?: () => void): void {
+/** One player for every recording, because iPads only trust a player that a tap has started. */
+let player: HTMLAudioElement | undefined
+let endRecording: (() => void) | null = null
+
+/**
+ * Says the words, cutting off anything still being said. Plays `recording`, an address from
+ * `useRecordings`, if there is one, and otherwise uses the device's voice. `onDone` runs once,
+ * however it ends.
+ */
+export function speak(words: string, onDone?: () => void, recording?: string): void {
+  stopSpeaking()
+  if (!recording) return speakWithDevice(words, onDone)
+  player ??= new Audio()
+  const playing = player
+  const finish = (next?: () => void) => {
+    // Already finished, or cut off by another word.
+    if (endRecording !== cutOff) return
+    endRecording = null
+    playing.onended = playing.onerror = null
+    if (next) next()
+    else onDone?.()
+  }
+  const cutOff = () => finish()
+  endRecording = cutOff
+  const useDevice = () => finish(() => speakWithDevice(words, onDone))
+  playing.onended = cutOff
+  playing.onerror = useDevice
+  playing.src = recording
+  playing.play().catch(useDevice)
+}
+
+function speakWithDevice(words: string, onDone?: () => void): void {
   if (!synth || !voice || !words.trim()) {
     onDone?.()
     return
   }
-  synth.cancel()
   const utterance = new SpeechSynthesisUtterance(words)
   utterance.voice = voice
   utterance.lang = voice.lang
@@ -73,6 +102,8 @@ export function speak(words: string, onDone?: () => void): void {
 }
 
 export function stopSpeaking(): void {
+  player?.pause()
+  endRecording?.()
   speaking = null
   synth?.cancel()
 }

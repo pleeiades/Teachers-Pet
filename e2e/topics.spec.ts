@@ -1,15 +1,6 @@
 import type { Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
-import { sampleContents } from '../tests/sample.ts'
-import { expect, expectAccessible, test } from './fixtures.ts'
-
-/** Stands in for the copied pictures, which aren't kept in the repository. */
-async function givePictures(page: Page) {
-  const { assets } = await sampleContents()
-  await page.route('**/library/pictures/*.png', (route) =>
-    route.fulfill({ contentType: 'image/png', body: Buffer.from(assets[0]!.bytes) }),
-  )
-}
+import { expect, expectAccessible, givePictures, test } from './fixtures.ts'
 
 async function newTopic(page: Page, words: string) {
   await givePictures(page)

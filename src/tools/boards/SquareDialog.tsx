@@ -1,10 +1,12 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Dialog } from '../../app/Dialog.tsx'
 import { PicturePicker } from '../../library/PicturePicker.tsx'
+import { useRecordings } from '../../speech/useRecordings.ts'
 import { speak, useVoice } from '../../speech/voice.ts'
 import { changeItem } from '../../storage/items.ts'
 import type { Item } from '../../storage/types.ts'
 import { changeSquare, isBlank, type Square } from './grid.ts'
+import { SayItAs } from './SayItAs.tsx'
 import { SquareFace } from './SquareFace.tsx'
 
 interface Props {
@@ -44,6 +46,9 @@ function SquareForm({ item, at, onGo, onMove, onClose }: Props) {
   const square = item.data.cells[at]!
   const voice = useVoice()
   const [word, setWord] = useState(square.word)
+  const recordings = useRecordings(useMemo(() => [square.sound], [square.sound]))
+  // Not while a new word is still being saved.
+  const recording = square.sound && word === square.word ? recordings.get(square.sound) : undefined
   const [failed, setFailed] = useState(false)
   // Clearing the square starts the picture search again too.
   const [formKey, setFormKey] = useState(0)
@@ -94,7 +99,11 @@ function SquareForm({ item, at, onGo, onMove, onClose }: Props) {
             />
           </label>
           <div className="mt-2 flex flex-wrap gap-2">
-            <button className="button button-small" disabled={!voice || !word.trim()} onClick={() => speak(word)}>
+            <button
+              className="button button-small"
+              disabled={!word.trim() || (!voice && !recording)}
+              onClick={() => speak(word, undefined, recording)}
+            >
               Hear it
             </button>
             <button className="button button-small" disabled={isBlank(square)} onClick={onMove}>
@@ -112,6 +121,7 @@ function SquareForm({ item, at, onGo, onMove, onClose }: Props) {
               Clear
             </button>
           </div>
+          <SayItAs word={word} sound={square.sound} onPick={(sound) => void save({ sound })} />
         </div>
       </div>
       <div className="mt-4 border-t border-line pt-4">
@@ -119,7 +129,8 @@ function SquareForm({ item, at, onGo, onMove, onClose }: Props) {
           key={formKey}
           word={word}
           chosen={square.arasaacId}
-          onPick={({ image, arasaacId }) => void save({ image, arasaacId })}
+          // A library picture can change how a word like "tear" is said. The teacher's own picture can't.
+          onPick={({ image, arasaacId }) => void save({ image, arasaacId, ...(arasaacId === null ? {} : { sound: null }) })}
         />
         {square.image && (
           <button

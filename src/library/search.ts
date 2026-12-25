@@ -20,7 +20,7 @@ interface Entry extends Picture {
 export type Library = Entry[]
 
 /** Classroom words ARASAAC lists under another name. */
-const AUSTRALIAN: Record<string, string> = {
+export const AUSTRALIAN: Record<string, string> = {
   arvo: 'afternoon',
   brekkie: 'breakfast',
   bubbler: 'drinking fountain',

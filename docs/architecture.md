@@ -9,7 +9,8 @@ The only thing it accepts is a feedback message a teacher types and sends.
    rules ban `fetch` and similar calls in `src`, and the Content Security Policy blocks other sites.
    Two files are exceptions, and there should be no more:
    - `src/feedback/send.ts` sends only what's typed on the feedback page. See [feedback.md](feedback.md).
-   - `src/library/download.ts` copies a public picture from the app's own address, and sends only its number.
+   - `src/library/download.ts` copies a public picture or recorded word from the app's own address. It sends only
+     the picture's number or the recording's code.
 2. **Anything typed can contain a child's name.** Don't send it to a service or put it in a page address.
    Feedback is handled as if it does.
 3. **Files from outside are hostile until checked.** This covers backups, images and worksheets.
@@ -17,7 +18,8 @@ The only thing it accepts is a feedback message a teacher types and sends.
    and install scripts are off. Prefer a short piece of our own code to a package.
 5. **Keep the policy strict.** No inline scripts, `eval` or `unsafe-*`. React's `style` prop is fine.
 6. **Never record what a child does.** Student pages don't save, count or send taps.
-7. **Only use voices stored on the device.** Others send the words to a company. `src/speech` checks this.
+7. **Only use recordings or voices stored on the device.** Other voices send the words to a company. `src/speech`
+   checks this. Recordings are made ahead of time from public words, never from anything a teacher typed.
 8. **The microphone only measures loudness.** `src/whiteboard/noise/microphone.ts` is the one file that may open
    it, and only a number leaves that file. Never record, save, send or transcribe sound. The lint rules ban the
    browser tools that do.
@@ -77,6 +79,7 @@ These are ready for any tool to use:
 | Offer the words in a sentence to search for | Pass `writing` to `PicturePicker` |
 | Search from code, such as from a word list | `loadLibrary` and `searchPictures`, then `savePicture` |
 | Read words aloud | `useVoice` and `speak` in `src/speech/voice.ts` |
+| Play a recorded word | `findRecording`, `saveRecording`, then `useRecordings` and `speak` |
 | Draw A4 pages in millimetres and make a PDF | `startPage`, `fitText` and `pagesToPdf` in `src/print/draw.ts` |
 | Offer a few options in a row | `Choice` in `src/app` |
 | Save a text box as it's typed | `useDraft` in `src/app` |
@@ -117,6 +120,12 @@ the app's own layers and strips the styles from its buttons.
   shouting, and no fright for a student who finds noise hard. Lilies already open stay open.
 - The bar isn't in decibels, because browsers can't calibrate a microphone. It can't be used for hearing safety.
 - The site's headers allow the microphone for our own pages only (`microphone=(self)`).
+
+## ALD boards
+
+- **Recorded words are saved with the board** while the teacher edits it, so nothing is fetched when a student
+  taps and the web host never sees a tap. Other words use the device's voice.
+- **The picture decides how a word like "tear" is said**, using `src/speech/twoWays.ts`. The teacher can change it.
 
 ## Topic builder
 
