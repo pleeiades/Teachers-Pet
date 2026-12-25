@@ -15,20 +15,24 @@
   overflow: hidden;
   cursor: pointer;
 }
-.story-photo-button:has(:focus-visible),
-.story-photo-space {
+.story-photo-button:has(:focus-visible) {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 3px;
+}
+.story-picture {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 100%;
-  min-height: 11rem;
-  border: 2px dashed var(--color-quiet);
+  height: 11rem;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
   border-radius: 8px;
-  font-weight: 650;
 }
-.story-photo-space:hover {
-  background: var(--color-room);
+.story-picture-empty {
+  border: 2px dashed var(--color-line);
+  color: var(--color-quiet);
 }
+
 /* Screens that cover the app */
 .story-full-screen {
   width: 100vw;

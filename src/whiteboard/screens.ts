@@ -1,6 +1,8 @@
 import type { ComponentType } from 'react'
 import { TimerPicture } from './timer/Pictures.tsx'
 import { TimerPage } from './timer/TimerPage.tsx'
+import { NoisePage } from './noise/NoisePage.tsx'
+import { NoisePicture } from './noise/NoisePicture.tsx'
 
 /**
  * Something the whole class watches on the whiteboard. These aren't tools: they
@@ -22,6 +24,13 @@ export const SCREENS: readonly WhiteboardScreen[] = [
     description: 'Shows the class how long is left, and what’s next.',
     Picture: TimerPicture,
     Page: TimerPage,
+  },
+  {
+    path: 'noise',
+    name: 'Noise meter',
+    description: 'A shy platypus comes up when the class is calm.',
+    Picture: NoisePicture,
+    Page: NoisePage,
   },
 ]
 

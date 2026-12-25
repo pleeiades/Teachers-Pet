@@ -18,7 +18,10 @@ The only thing it accepts is a feedback message a teacher types and sends.
 5. **Keep the policy strict.** No inline scripts, `eval` or `unsafe-*`. React's `style` prop is fine.
 6. **Never record what a child does.** Student pages don't save, count or send taps.
 7. **Only use voices stored on the device.** Others send the words to a company. `src/speech` checks this.
-8. **Tests use made-up work.** Never commit real names or a real backup.
+8. **The microphone only measures loudness.** `src/whiteboard/noise/microphone.ts` is the one file that may open
+   it, and only a number leaves that file. Never record, save, send or transcribe sound. The lint rules ban the
+   browser tools that do.
+9. **Tests use made-up work.** Never commit real names or a real backup.
 
 `security-headers.ts` is the one source for the headers. The local preview serves them. So does AWS, through
 `deploy/site.yaml`, which has to be updated by hand. See [deployment.md](deployment.md).
@@ -68,6 +71,7 @@ These are ready for any tool to use:
 | Need | Use |
 | --- | --- |
 | Find a picture, or take the teacher's own | `PicturePicker` in `src/library` |
+| Offer the words in a sentence to search for | Pass `writing` to `PicturePicker` |
 | Search from code, such as from a word list | `loadLibrary` and `searchPictures`, then `savePicture` |
 | Read words aloud | `useVoice` and `speak` in `src/speech/voice.ts` |
 | Draw A4 pages in millimetres and make a PDF | `startPage`, `fitText` and `pagesToPdf` in `src/print/draw.ts` |
@@ -98,6 +102,17 @@ the app's own layers and strips the styles from its buttons.
 - **The ending is deliberately calm**, for students who find stopping hard: a colour change and one soft note when
   it's nearly over, then a tick, three soft notes and what's next. Nothing flashes or repeats.
 
+## Noise meter
+
+- **Sound is read into one short buffer, turned into a loudness number, and overwritten.** Each new reading
+  replaces the last. Only the teacher's two settings are saved.
+- **The microphone is let go** when the teacher stops, leaves or hides the page. Coming back starts it again.
+- **It hears the room, not a child**, and can't tell who is talking. Don't add scores or a history of noise.
+- **Loud is dull on purpose.** The platypus leaves and nothing flashes or sounds, so there's no reward for
+  shouting, and no fright for a student who finds noise hard. Lilies already open stay open.
+- The bar isn't in decibels, because browsers can't calibrate a microphone. It can't be used for hearing safety.
+- The site's headers allow the microphone for our own pages only (`microphone=(self)`).
+
 ## Topic builder
 
 - One word list makes a board, flash cards, a word wall and worksheets. `sheets.ts` decides what goes on each
@@ -109,6 +124,12 @@ the app's own layers and strips the styles from its buttons.
 - **Nothing printed says how much support a worksheet gives.** A shape in the corner tells the teacher which
   is which. The four levels are a proposal that teachers haven't checked yet.
 - Words are mixed up the same way every time, so a reprint matches the first print.
+
+## Social Stories
+
+- **No picture is looked up until the teacher presses a word.** The web host can see which picture numbers load,
+  so searching a whole sentence by itself would hint at what a student's story says.
+- **Reading aloud follows rule 7.** Turning the page or closing the story stops it, and nothing is recorded.
 
 ## Maths worksheets
 

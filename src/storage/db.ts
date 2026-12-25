@@ -1,5 +1,6 @@
 import Dexie, { type Table } from 'dexie'
 import type { TimerChoices } from '../whiteboard/timer/running.ts'
+import type { NoiseSettings } from '../whiteboard/noise/level.ts'
 import type { Asset, Item, Student } from './types.ts'
 
 export interface Settings {
@@ -11,6 +12,8 @@ export interface Settings {
   studentView: { pin: string | null }
   /** How the last visual timer was set up. What the class was doing isn't kept. */
   timer: TimerChoices
+  /** The teacher's choices for the noise meter. Never anything it heard. */
+  noise: NoiseSettings
 }
 
 class TeachersPetDatabase extends Dexie {

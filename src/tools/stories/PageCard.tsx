@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import { AssetImage } from '../../storage/AssetImage.tsx'
 import type { StoryPage } from './model.ts'
+import { FindPicture } from './FindPicture.tsx'
 import { PhotoButton } from './PhotoButton.tsx'
 import { useDraft } from '../../app/useDraft.ts'
 
@@ -27,7 +29,7 @@ export function PageCard({
 }) {
   const sentence = useDraft(page.sentence, (value) => onEdit({ sentence: value }), 'Your last change wasn’t saved.')
   const forPage = <span className="sr-only"> for page {number}</span>
-  const setPhoto = ([image]: string[]) => onEdit({ image: image!, arasaacId: null })
+  const [finding, setFinding] = useState(false)
 
   return (
     <li className="rounded-lg border border-line bg-paper p-4 md:p-5">
@@ -55,31 +57,33 @@ export function PageCard({
         </div>
       </div>
 
-      <div className="mt-4 grid gap-4 sm:grid-cols-[15rem_1fr]">
+      <div className="mt-4 grid gap-4 sm:grid-cols-[17rem_1fr]">
         <div>
-          {page.image ? (
-            <>
-              <div className="flex h-48 items-center justify-center overflow-hidden rounded-md bg-room sm:h-44">
-                <AssetImage id={page.image} alt={`Photo${sentence.value ? '' : ` on page ${number}`}`} className="h-full w-full object-contain" />
-              </div>
-              <div className="mt-2 flex gap-2">
-                <PhotoButton className="button button-small flex-1" onPhotos={setPhoto}>
-                  Change{forPage}
-                </PhotoButton>
-                <button
-                  className="button button-small flex-1"
-                  aria-label={`Remove the photo from page ${number}`}
-                  onClick={() => void onEdit({ image: null, arasaacId: null })}
-                >
-                  Remove
-                </button>
-              </div>
-            </>
-          ) : (
-            <PhotoButton className="story-photo-space" onPhotos={setPhoto}>
-              <span>Add a photo{forPage}</span>
+          <div className={`story-picture ${page.image ? '' : 'story-picture-empty'}`}>
+            {page.image ? (
+              <AssetImage id={page.image} alt={`Picture${sentence.value ? '' : ` on page ${number}`}`} className="h-full w-full object-contain" />
+            ) : (
+              'No picture yet'
+            )}
+          </div>
+          {/* The same buttons with or without a picture, so focus has somewhere to return to. */}
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            <button className="button button-small" onClick={() => setFinding(true)}>
+              Find a picture{forPage}
+            </button>
+            <PhotoButton className="button button-small" onPhotos={([image]) => onEdit({ image: image!, arasaacId: null })}>
+              Add a photo{forPage}
             </PhotoButton>
-          )}
+            {page.image && (
+              <button
+                className="button button-small col-span-2"
+                aria-label={`Remove the picture from page ${number}`}
+                onClick={() => void onEdit({ image: null, arasaacId: null })}
+              >
+                Remove
+              </button>
+            )}
+          </div>
         </div>
         <label className="flex flex-col">
           <span className="mb-1 font-semibold">
@@ -94,6 +98,9 @@ export function PageCard({
           />
         </label>
       </div>
+      {finding && (
+        <FindPicture page={page} number={number} writing={sentence.value} onEdit={onEdit} onClose={() => setFinding(false)} />
+      )}
     </li>
   )
 }
