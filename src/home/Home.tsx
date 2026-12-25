@@ -28,8 +28,8 @@ export function Home() {
           </h2>
           {recent?.length === 0 && (
             <p className="mt-3 max-w-prose text-quiet">
-              Your five most recent pieces of work will be listed here. Progress graphs are left out, in case
-              the class can see this screen.
+              Your five most recent pieces of work will be listed here. Progress graphs and Social Stories are
+              left out, in case the class can see this screen.
             </p>
           )}
           <ul className="mt-3">

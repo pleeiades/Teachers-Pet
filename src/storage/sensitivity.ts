@@ -12,7 +12,8 @@ const HOLDS_STUDENT_RECORDS: Record<Kind, boolean> = {
   board: false,
   worksheet: false,
   graph: true,
-  story: false,
+  // Can name or show a child, and having one often implies a disability.
+  story: true,
 }
 
 /** Anything linked to a student counts, whichever tool made it. */

@@ -11,7 +11,7 @@ export function Tray({ tool }: { tool: Tool }) {
       <span className="tray-papers" aria-hidden="true">
         {items?.slice(0, 3).map((item) => (
           <span key={item.id} className="tray-paper">
-            <tool.Preview item={item} />
+            <tool.Preview item={item} onHomePage />
           </span>
         ))}
       </span>

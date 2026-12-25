@@ -40,7 +40,7 @@ The database is IndexedDB, through Dexie, in `src/storage/db.ts`.
 - Never edit a released database version. Add a new one.
 
 **Student records are SENSITIVE** under Queensland's information classification framework. That means the
-`students` table, every progress graph and anything linked to a student. `src/storage/sensitivity.ts` decides,
+`students` table, every progress graph and Social Story, and anything linked to a student. `src/storage/sensitivity.ts` decides,
 and any future sync must refuse them. They also stay off the home page and out of tab titles, because a class
 can see the screen and browser history can sync.
 
@@ -86,7 +86,7 @@ older backups.
 ## Look and wording
 
 - Colours and typefaces are at the top of `src/index.css`. Each tool has one colour, used on its tray and tab.
-- The handwriting typeface is only for tray labels.
+- The handwriting typeface is only for tray labels, and for stories when the teacher chooses it.
 - Atkinson Hyperlegible's zero has a slash. Use another typeface for numbers students read.
 - Anything to tap is at least 44 pixels high.
 - Write for a busy teacher: plain words, and what to do next when something fails.

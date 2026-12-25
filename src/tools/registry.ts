@@ -10,6 +10,8 @@ import { GraphsPage } from './graphs/GraphsPage.tsx'
 import { GroupScores } from './graphs/GroupScores.tsx'
 import { NewGraphs } from './graphs/NewGraphs.tsx'
 import type { Kind } from './models.ts'
+import { createStory } from './stories/create.ts'
+import { StoryEditor } from './stories/StoryEditor.tsx'
 import { StoryPreview } from './stories/StoryPreview.tsx'
 import { WorksheetPreview } from './worksheets/WorksheetPreview.tsx'
 
@@ -25,7 +27,7 @@ export interface Tool<K extends Kind = Kind> {
   description: string
   colour: string
   /** A small picture of the work. Purely visual, since the title is always shown beside it. */
-  Preview: ComponentType<{ item: Item<K> }>
+  Preview: ComponentType<{ item: Item<K>; onHomePage?: boolean }>
   /** Left out until the tool is built. */
   Editor?: ComponentType<{ item: Item<K> }>
   /** What a student sees, full screen. Left out where students don't use the tool on a device. */
@@ -86,6 +88,8 @@ export const TOOLS: readonly Tool[] = [
     description: 'Short picture stories that prepare a student for what happens next.',
     colour: 'var(--color-sunshine)',
     Preview: StoryPreview,
+    Editor: StoryEditor,
+    create: createStory,
   }),
 ]
 
