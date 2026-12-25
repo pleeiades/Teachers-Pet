@@ -1,47 +1,7 @@
 import type { Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { sampleContents } from '../tests/sample.ts'
-import { expect, expectAccessible, test } from './fixtures.ts'
-
-/** Records what is spoken, because test browsers have no voices. */
-async function giveVoice(page: Page) {
-  await page.addInitScript(() => {
-    const spoken: string[] = []
-    const voice = (name: string, lang: string, localService: boolean) => ({ name, lang, localService, default: false })
-    Object.assign(window, { spoken })
-    Object.defineProperty(window, 'SpeechSynthesisUtterance', {
-      value: class {
-        onend?: () => void
-        voice?: { name: string }
-        text: string
-        constructor(text: string) {
-          this.text = text
-        }
-      },
-    })
-    Object.defineProperty(window, 'speechSynthesis', {
-      value: {
-        getVoices: () => [voice('Online', 'en-AU', false), voice('US', 'en-US', true), voice('Aussie', 'en-AU', true)],
-        addEventListener() {},
-        cancel() {},
-        speak(utterance: { text: string; voice: { name: string }; onend?: () => void }) {
-          spoken.push(`${utterance.voice.name}: ${utterance.text}`)
-          setTimeout(() => utterance.onend?.(), 50)
-        },
-      },
-    })
-  })
-}
-
-const spoken = (page: Page) => page.evaluate(() => (window as unknown as { spoken: string[] }).spoken)
-
-/** Stands in for the copied pictures, which aren't kept in the repository. */
-async function givePictures(page: Page) {
-  const { assets } = await sampleContents()
-  await page.route('**/library/pictures/*.png', (route) =>
-    route.fulfill({ contentType: 'image/png', body: Buffer.from(assets[0]!.bytes) }),
-  )
-}
+import { expect, expectAccessible, givePictures, giveVoice, spoken, test } from './fixtures.ts'
 
 async function addSquare(page: Page, at: number, word: string) {
   const { row, column } = { row: Math.floor(at / 3) + 1, column: (at % 3) + 1 }

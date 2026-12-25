@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import index from '../src/library/pictures.json'
-import { readIndex, searchPictures, type PictureIndex } from '../src/library/search.ts'
+import { readIndex, searchPictures, wordsWithPictures, type PictureIndex } from '../src/library/search.ts'
 import { wrap } from '../src/print/draw.ts'
 import { makePdf, pdfName } from '../src/print/pdf.ts'
 import { chooseVoice } from '../src/speech/voice.ts'
@@ -36,6 +36,17 @@ describe('the picture search', () => {
     expect(names('?').length).toBeGreaterThan(0)
     expect(names('zzzz')).toEqual([])
     expect(names('  ')).toEqual([])
+  })
+
+  it('picks out the words in a sentence worth searching for', () => {
+    const offered = (writing: string) => wordsWithPictures(library, writing, 5)
+    expect(offered('On Tuesday at 10:30 we go to the library.')).toEqual(['Tuesday', 'go', 'library'])
+    expect(offered('If the fire alarm rings, I can cover my ears.')).toContain('fire alarm')
+    // A phrase never runs on past the end of a sentence.
+    expect(offered('We saw a fire. Alarm bells rang.')).not.toContain('fire Alarm')
+    expect(offered('I can do it.')).toEqual([])
+    expect(offered('library '.repeat(9))).toEqual(['library'])
+    expect(offered('dog cat hat sun rain wind')).toHaveLength(5)
   })
 
   it('gives every picture its own number and a name to search for', () => {

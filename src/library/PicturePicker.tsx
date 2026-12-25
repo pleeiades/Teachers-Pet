@@ -1,7 +1,7 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { pictureUrl, savePicture } from './download.ts'
 import { savePhoto } from './photo.ts'
-import { loadLibrary, searchPictures, type Library, type Picture } from './search.ts'
+import { loadLibrary, searchPictures, wordsWithPictures, type Library, type Picture } from './search.ts'
 
 export interface PickedPicture {
   /** The stored picture's asset ID. */
@@ -12,17 +12,23 @@ export interface PickedPicture {
 
 const FIRST = 12
 const MOST = 60
+const MOST_WORDS = 10
 
 /**
  * Finds a library picture for a word, or takes the teacher's own. The search
  * follows `word` until the teacher searches for something else.
+ *
+ * For a whole sentence, pass it as `writing` instead. Its words are offered to press, and
+ * nothing is looked up until one is, because the web host sees which pictures are shown.
  */
 export function PicturePicker({
-  word,
+  word = '',
+  writing = '',
   chosen,
   onPick,
 }: {
-  word: string
+  word?: string
+  writing?: string
   chosen: number | null
   onPick: (picture: PickedPicture) => void
 }) {
@@ -38,6 +44,16 @@ export function PicturePicker({
     () => (library.entries ? searchPictures(library.entries, query, MOST) : []),
     [library.entries, query],
   )
+
+  const offered = useMemo(
+    () => (library.entries && writing ? wordsWithPictures(library.entries, writing, MOST_WORDS) : []),
+    [library.entries, writing],
+  )
+
+  const search = (words: string) => {
+    setOwnSearch(words)
+    setLimit(FIRST)
+  }
 
   const pick = async (save: () => Promise<string>, arasaacId: number | null, failed: string) => {
     const turn = ++latest.current
@@ -66,18 +82,33 @@ export function PicturePicker({
           maxLength={80}
           placeholder="Try dog, happy or lunch"
           autoCapitalize="none"
-          onChange={(event) => {
-            setOwnSearch(event.target.value)
-            setLimit(FIRST)
-          }}
+          onChange={(event) => search(event.target.value)}
         />
       </label>
+
+      {offered.length > 0 && (
+        <div role="group" aria-label="Words from this page" className="mt-3 flex flex-wrap gap-2">
+          {offered.map((words) => (
+            <button
+              key={words}
+              type="button"
+              aria-pressed={query === words}
+              className="button button-small aria-pressed:border-kingfisher aria-pressed:ring-2 aria-pressed:ring-kingfisher"
+              onClick={() => search(words)}
+            >
+              {words}
+            </button>
+          ))}
+        </div>
+      )}
 
       <p role="status" className="mt-2 min-h-6 text-sm text-quiet">
         {library.failed
           ? 'The picture search couldn’t open. Close this and try again.'
           : !query
-            ? 'Type a word to see pictures for it.'
+            ? offered.length > 0
+              ? 'Press a word from this page, or type your own.'
+              : 'Type a word to see pictures for it.'
             : !library.entries
               ? 'Looking…'
               : results.length === 0
