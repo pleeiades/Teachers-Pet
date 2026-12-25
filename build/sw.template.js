@@ -26,6 +26,7 @@ self.addEventListener('activate', (event) => {
 
 // The page asks for this when the teacher accepts an update.
 self.addEventListener('message', (event) => {
+  if (event.origin !== self.location.origin) return
   if (event.data === 'use-new-version') self.skipWaiting()
 })
 
