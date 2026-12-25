@@ -13,7 +13,7 @@ You need Node 22.18 or later.
 
 ```sh
 npm install
-npm run library    # copy ARASAAC's pictures, about 330 MB. Stop it any time and run it again to continue
+npm run library    # copy ARASAAC's pictures, about 220 MB. Stop it any time and run it again to continue
 npm run dev        # work on it
 npm run build      # type check and build to dist/
 npm run preview    # serve the build with its real security headers
