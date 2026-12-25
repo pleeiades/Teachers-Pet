@@ -1,0 +1,306 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: "Teacher's Pet: a private bucket, the CloudFront site in front of it, and the role GitHub publishes with"
+
+# Create this by hand, once for each site, in Sydney (ap-southeast-2). docs/deployment.md has the steps.
+# GitHub can publish files but can't change anything in this template, so a bad merge can't
+# loosen the security headers or its own access.
+
+Parameters:
+  Site:
+    Type: String
+    AllowedValues: [test, live]
+    Description: Must match the GitHub environment. Name the stack teachers-pet-test or teachers-pet-live.
+  CreateGitHubProvider:
+    Type: String
+    AllowedValues: ['yes', 'no']
+    Default: 'yes'
+    Description: Choose no if this AWS account already trusts GitHub. An account can only have one.
+  BudgetEmail:
+    Type: String
+    Default: ''
+    Description: Optional. Emailed when this account's monthly cost passes US$5.
+  DomainName:
+    Type: String
+    Default: ''
+    Description: Optional. The web address, once chosen. Needs CertificateArn too.
+  CertificateArn:
+    Type: String
+    Default: ''
+    Description: Optional. A certificate for DomainName, made in us-east-1.
+  WebAclArn:
+    Type: String
+    Default: ''
+    Description: Optional. Needed after joining a CloudFront plan, or the next update will try to remove it.
+
+Conditions:
+  MakeProvider: !Equals [!Ref CreateGitHubProvider, 'yes']
+  HasBudget: !Not [!Equals [!Ref BudgetEmail, '']]
+  HasDomain: !Not [!Equals [!Ref DomainName, '']]
+  HasWebAcl: !Not [!Equals [!Ref WebAclArn, '']]
+
+Rules:
+  DomainNeedsCertificate:
+    RuleCondition: !Not [!Equals [!Ref DomainName, '']]
+    Assertions:
+      - Assert: !Not [!Equals [!Ref CertificateArn, '']]
+        AssertDescription: A domain name needs a certificate
+
+Resources:
+  Files:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      VersioningConfiguration:
+        Status: Enabled
+      LifecycleConfiguration:
+        Rules:
+          - Id: Drop replaced files after 90 days
+            Status: Enabled
+            NoncurrentVersionExpiration:
+              NoncurrentDays: 90
+            AbortIncompleteMultipartUpload:
+              DaysAfterInitiation: 1
+
+  FilesPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref Files
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: OnlyThisSiteReads
+            Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: s3:GetObject
+            Resource: !Sub '${Files.Arn}/*'
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub 'arn:aws:cloudfront::${AWS::AccountId}:distribution/${Distribution}'
+          - Sid: EncryptedConnectionsOnly
+            Effect: Deny
+            Principal: '*'
+            Action: s3:*
+            Resource:
+              - !GetAtt Files.Arn
+              - !Sub '${Files.Arn}/*'
+            Condition:
+              Bool:
+                aws:SecureTransport: false
+
+  # Pictures for the ALD boards. They're copied here by hand, apart from the app, so a release can't
+  # change or delete them. They can be downloaded again, so old versions aren't kept.
+  Library:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+
+  LibraryPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref Library
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          # Listing is what makes S3 answer 404 for a missing picture. Without it, S3 answers 403.
+          - Sid: OnlyThisSiteReads
+            Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: [s3:GetObject, s3:ListBucket]
+            Resource:
+              - !GetAtt Library.Arn
+              - !Sub '${Library.Arn}/*'
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub 'arn:aws:cloudfront::${AWS::AccountId}:distribution/${Distribution}'
+          - Sid: EncryptedConnectionsOnly
+            Effect: Deny
+            Principal: '*'
+            Action: s3:*
+            Resource:
+              - !GetAtt Library.Arn
+              - !Sub '${Library.Arn}/*'
+            Condition:
+              Bool:
+                aws:SecureTransport: false
+
+  OriginAccess:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Ref AWS::StackName
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  # CloudFront's Free plan leaves out custom header policies but includes functions.
+  # The values must match security-headers.ts. tests/deploy.test.ts compares them.
+  Headers:
+    Type: AWS::CloudFront::Function
+    Properties:
+      Name: !Sub '${AWS::StackName}-headers'
+      AutoPublish: true
+      FunctionConfig:
+        Comment: Adds the security headers
+        Runtime: cloudfront-js-2.0
+      FunctionCode: |
+        function handler(event) {
+          var headers = event.response.headers;
+          headers['content-security-policy'] = { value: "default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'" };
+          headers['strict-transport-security'] = { value: 'max-age=31536000; includeSubDomains' };
+          headers['x-content-type-options'] = { value: 'nosniff' };
+          headers['referrer-policy'] = { value: 'no-referrer' };
+          headers['cross-origin-opener-policy'] = { value: 'same-origin' };
+          headers['permissions-policy'] = { value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=()' };
+          return event.response;
+        }
+
+  Distribution:
+    Type: AWS::CloudFront::Distribution
+    Metadata:
+      cfn-lint:
+        config:
+          ignore_checks: [W1030] # An empty CertificateArn is only used with HasDomain
+    Properties:
+      DistributionConfig:
+        Comment: !Ref AWS::StackName
+        Enabled: true
+        HttpVersion: http2and3
+        IPV6Enabled: true
+        DefaultRootObject: index.html
+        Aliases: !If [HasDomain, [!Ref DomainName], !Ref AWS::NoValue]
+        ViewerCertificate: !If
+          - HasDomain
+          - AcmCertificateArn: !Ref CertificateArn
+            MinimumProtocolVersion: TLSv1.2_2021
+            SslSupportMethod: sni-only
+          - CloudFrontDefaultCertificate: true
+        WebACLId: !If [HasWebAcl, !Ref WebAclArn, !Ref AWS::NoValue]
+        Origins:
+          - Id: files
+            DomainName: !GetAtt Files.RegionalDomainName
+            OriginAccessControlId: !GetAtt OriginAccess.Id
+            S3OriginConfig: {}
+          - Id: library
+            DomainName: !GetAtt Library.RegionalDomainName
+            OriginAccessControlId: !GetAtt OriginAccess.Id
+            S3OriginConfig: {}
+        CacheBehaviors:
+          - PathPattern: /library/*
+            TargetOriginId: library
+            ViewerProtocolPolicy: redirect-to-https
+            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+            FunctionAssociations:
+              - EventType: viewer-response
+                FunctionARN: !GetAtt Headers.FunctionARN
+        # Don't add an error page that serves the app. CloudFront skips the headers function
+        # on errors, so the app would run without its Content Security Policy.
+        DefaultCacheBehavior:
+          TargetOriginId: files
+          ViewerProtocolPolicy: redirect-to-https
+          Compress: true
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6 # AWS's CachingOptimized
+          FunctionAssociations:
+            - EventType: viewer-response
+              FunctionARN: !GetAtt Headers.FunctionARN
+
+  GitHubProvider:
+    Type: AWS::IAM::OIDCProvider
+    Condition: MakeProvider
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList: [sts.amazonaws.com]
+
+  # GitHub gets short-lived access, only for this repository's main branch and this environment.
+  # The IDs mean a renamed or re-created repository can't take the role over.
+  PublishRole:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: GitHub Actions uses this to publish the site
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !If
+                - MakeProvider
+                - !Ref GitHubProvider
+                - !Sub 'arn:aws:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com'
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:sub: !Sub 'repo:pleeiades@115232108/Teachers-Pet@1510710069:environment:${Site}'
+                token.actions.githubusercontent.com:repository_id: '1510710069'
+                token.actions.githubusercontent.com:ref: refs/heads/main
+      Policies:
+        - PolicyName: publish
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: s3:ListBucket
+                Resource: !GetAtt Files.Arn
+              - Effect: Allow
+                Action: [s3:PutObject, s3:DeleteObject]
+                Resource: !Sub '${Files.Arn}/*'
+              - Effect: Allow
+                Action: [cloudfront:CreateInvalidation, cloudfront:GetInvalidation]
+                Resource: !Sub 'arn:aws:cloudfront::${AWS::AccountId}:distribution/${Distribution}'
+              - Effect: Allow
+                Action: cloudformation:DescribeStacks
+                Resource: !Ref AWS::StackId
+
+  Budget:
+    Type: AWS::Budgets::Budget
+    Condition: HasBudget
+    Properties:
+      Budget:
+        BudgetName: !Ref AWS::StackName
+        BudgetType: COST
+        TimeUnit: MONTHLY
+        BudgetLimit:
+          Amount: 5
+          Unit: USD
+      NotificationsWithSubscribers:
+        - Notification:
+            NotificationType: ACTUAL
+            ComparisonOperator: GREATER_THAN
+            Threshold: 100
+          Subscribers:
+            - SubscriptionType: EMAIL
+              Address: !Ref BudgetEmail
+
+Outputs:
+  RoleArn:
+    Description: Save this in GitHub as the variable TEST_ROLE_ARN or LIVE_ROLE_ARN
+    Value: !GetAtt PublishRole.Arn
+  Url:
+    Description: The site's web address
+    Value: !If [HasDomain, !Sub 'https://${DomainName}', !Sub 'https://${Distribution.DomainName}']
+  BucketName:
+    Value: !Ref Files
+  LibraryBucketName:
+    Description: Where the board pictures go
+    Value: !Ref Library
+  DistributionId:
+    Value: !Ref Distribution

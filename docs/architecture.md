@@ -13,7 +13,8 @@ Teacher's Pet is a static site. The server hands out the app's files and never r
 5. **Keep the policy strict.** No inline scripts, `eval` or `unsafe-*`. React's `style` prop is fine.
 6. **Tests use made-up work.** Never commit real names or a real backup.
 
-`security-headers.ts` is the one source for the headers. The local preview serves them, and hosting must too.
+`security-headers.ts` is the one source for the headers. The local preview serves them. So does AWS, through
+`deploy/site.yaml`, which has to be updated by hand. See [deployment.md](deployment.md).
 
 ## Storage
 
