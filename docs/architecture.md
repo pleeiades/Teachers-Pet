@@ -49,7 +49,7 @@ older backups.
 ## Look and wording
 
 - Colours and typefaces are at the top of `src/index.css`. Each tool has one colour, used on its tray and tab.
-- The handwriting typeface is only for tray labels.
+- The handwriting typeface is only for tray labels, and for stories when the teacher chooses it.
 - Atkinson Hyperlegible's zero has a slash. Use another typeface for numbers students read.
 - Anything to tap is at least 44 pixels high.
 - Write for a busy teacher: plain words, and what to do next when something fails.

@@ -3,6 +3,8 @@ import type { Item } from '../storage/types.ts'
 import { BoardPreview } from './boards/BoardPreview.tsx'
 import { GraphPreview } from './graphs/GraphPreview.tsx'
 import type { Kind } from './models.ts'
+import { createStory } from './stories/create.ts'
+import { StoryEditor } from './stories/StoryEditor.tsx'
 import { StoryPreview } from './stories/StoryPreview.tsx'
 import { WorksheetPreview } from './worksheets/WorksheetPreview.tsx'
 
@@ -67,6 +69,8 @@ export const TOOLS: readonly Tool[] = [
     description: 'Short picture stories that prepare a student for what happens next.',
     colour: 'var(--color-sunshine)',
     Preview: StoryPreview,
+    Editor: StoryEditor,
+    create: createStory,
   }),
 ]
 

@@ -58,6 +58,7 @@ export async function sampleContents(createdAt = Date.UTC(2026, 11, 1)): Promise
     }),
     item(4, 'story', 'Going to the library', {
       pages: [{ id: id(600), sentence: 'On Tuesday we go to the library.', image: image(3), arasaacId: null }],
+      layout: { perSheet: 'one', textSize: 'large', lettering: 'plain', titlePage: true },
     }),
     item(5, 'board', 'Morning routine', board(2)),
   ]
