@@ -28,6 +28,8 @@ once a version is seven days old. Security fixes come straight away.
 - The job that signs in to AWS installs no packages.
 - After publishing, `deploy/check-site.ts` compares every file and security header on the site with the build.
   The live site isn't touched if the test site fails.
+- When merges land close together, only the newest version is published. The older deploy skips that step and
+  says so.
 
 ## Set up GitHub
 
