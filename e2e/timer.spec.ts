@@ -67,3 +67,17 @@ test('a timer survives a pause, a reload, another page and a mistaken Stop', asy
   await page.getByRole('button', { name: 'Stop' }).click()
   await expect(page.getByRole('radio', { name: 'Blocks' })).toBeChecked()
 })
+
+for (const picture of ['Echidna', 'Sunset']) {
+  test(`the ${picture.toLowerCase()} timer runs to its own ending`, async ({ page }) => {
+    await openTimer(page)
+    await page.getByText(picture, { exact: true }).click()
+    await expectAccessible(page)
+    await page.getByRole('button', { name: 'Start 10 minutes' }).click()
+    await page.clock.runFor('09:00')
+    await expect(page.getByText('Nearly finished')).toBeVisible()
+    await page.clock.runFor('01:01')
+    await expect(page.getByText('Time to finish')).toBeVisible()
+    await expectAccessible(page)
+  })
+}

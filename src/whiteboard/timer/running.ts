@@ -2,10 +2,12 @@ import { useSyncExternalStore } from 'react'
 import { allowSound, bookChime } from './chime.ts'
 import { nearlyAt, timeLeft, type Clock } from './clock.ts'
 
+export type PictureName = 'circle' | 'blocks' | 'echidna' | 'sunset'
+
 /** Choices remembered for next time. */
 export interface TimerChoices {
   minutes: number
-  picture: 'circle' | 'blocks'
+  picture: PictureName
   numbers: 'minutes' | 'seconds' | 'none'
   sound: 'chime' | 'none'
 }

@@ -3,7 +3,7 @@ import { showToast } from '../../app/toast.ts'
 import { useStayAwake } from '../useStayAwake.ts'
 import { allowSound } from './chime.ts'
 import { addMinute, carryOn, describeLeft, MINUTE, pause, phaseOf, timeLeft, type Clock } from './clock.ts'
-import { Blocks, Circle, Finished } from './Pictures.tsx'
+import { LOOKS } from './looks.ts'
 import { setTimer, type RunningTimer } from './running.ts'
 
 /** What the class watches. Nothing flashes, and the end is a change of picture and words. */
@@ -16,7 +16,8 @@ export function TimerView({ timer }: { timer: RunningTimer }) {
   const paused = clock.endsAt === null && !done
   useStayAwake(!paused && !done)
 
-  const Picture = picture === 'blocks' ? Blocks : Circle
+  const { Picture, Ending = Picture } = LOOKS[picture]
+  const Shown = done ? Ending : Picture
   const change = (edit: (clock: Clock, now: number) => Clock) => {
     allowSound()
     setTimer({ ...timer, clock: edit(clock, Date.now()) })
@@ -31,7 +32,7 @@ export function TimerView({ timer }: { timer: RunningTimer }) {
       <div className="timer-stage">
         <div className="timer-layout" data-words={Boolean(doing || next) || numbers !== 'none'}>
           <div className="timer-picture-space">
-            {done ? <Finished /> : <Picture total={clock.total} left={left} phase={phase} />}
+            <Shown total={clock.total} left={left} phase={phase} />
           </div>
           <div className="timer-words">
             {doing && !done && <p className="timer-doing">{doing}</p>}

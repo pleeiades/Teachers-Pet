@@ -3,7 +3,7 @@ import { Choice } from '../../app/Choice.tsx'
 import { setSetting } from '../../storage/db.ts'
 import { allowSound, bookChime } from './chime.ts'
 import { describeBlock, LONGEST, MINUTE, startClock } from './clock.ts'
-import { Blocks, Circle } from './Pictures.tsx'
+import { LOOKS } from './looks.ts'
 import { setTimer, type TimerChoices } from './running.ts'
 
 const QUICK = [1, 2, 5, 10, 15, 20, 30, 45]
@@ -15,7 +15,7 @@ export function TimerSetup({ first }: { first: TimerChoices }) {
   const [next, setNext] = useState('')
   const { minutes, picture, numbers, sound } = choices
   const total = minutes * MINUTE
-  const Picture = picture === 'blocks' ? Blocks : Circle
+  const { Picture } = LOOKS[picture]
 
   const change = (part: Partial<TimerChoices>) => setChoices({ ...choices, ...part })
   const start = () => {
@@ -94,7 +94,7 @@ export function TimerSetup({ first }: { first: TimerChoices }) {
         <Choice
           label="Picture"
           value={picture}
-          options={{ circle: 'Circle', blocks: 'Blocks' }}
+          options={{ circle: 'Circle', blocks: 'Blocks', echidna: 'Echidna', sunset: 'Sunset' }}
           onChange={(value) => change({ picture: value })}
         />
         <Choice
