@@ -10,7 +10,7 @@ import { PhotoButton } from './PhotoButton.tsx'
 import { StoryPrint } from './StoryPrint.tsx'
 import { StoryReader } from './StoryReader.tsx'
 import { NEW_TITLE } from './create.ts'
-import { useDraft } from './useDraft.ts'
+import { useDraft } from '../../app/useDraft.ts'
 import './stories.css'
 
 export function StoryEditor({ item }: { item: Item<'story'> }) {

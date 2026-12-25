@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import index from '../src/library/pictures.json'
 import { readIndex, searchPictures, type PictureIndex } from '../src/library/search.ts'
+import { wrap } from '../src/print/draw.ts'
 import { makePdf, pdfName } from '../src/print/pdf.ts'
 import { chooseVoice } from '../src/speech/voice.ts'
 import { changeSquare, isBlank, newBoard, resizeBoard, swapSquares } from '../src/tools/boards/grid.ts'
 import { boardModel, type BoardData } from '../src/tools/boards/model.ts'
-import { layOut, wrap } from '../src/tools/boards/print.ts'
+import { layOut } from '../src/tools/boards/print.ts'
 
 const words = (board: BoardData) => board.cells.map((square) => square.word)
 const fill = (board: BoardData, ...entries: [number, string][]) =>

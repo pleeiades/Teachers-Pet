@@ -62,6 +62,17 @@ export async function sampleContents(createdAt = Date.UTC(2026, 11, 1)): Promise
       layout: { perSheet: 'one', textSize: 'large', lettering: 'plain', titlePage: true },
     }),
     item(5, 'board', 'Morning routine', board(2)),
+    item(6, 'topic', 'Water words', {
+      words: ['rain', 'river', 'dam'].map((word, i) => ({
+        id: id(500 + i),
+        word,
+        image: i < 2 ? image(i) : null,
+        arasaacId: null,
+        sentence: i === 0 ? 'The rain fills our tank.' : '',
+      })),
+      board: null,
+      print: { lettering: 'plain', cardSize: 'large', cardStyle: 'together', worksheets: ['match', 'trace'] },
+    }),
   ]
   return { createdAt, items, students: [student], assets }
 }

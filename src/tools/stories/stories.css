@@ -16,10 +16,6 @@
   cursor: pointer;
 }
 .story-photo-button:has(:focus-visible),
-.story-choice:has(:focus-visible) {
-  outline: 3px solid var(--color-ink);
-  outline-offset: 3px;
-}
 .story-photo-space {
   display: flex;
   align-items: center;
@@ -33,27 +29,6 @@
 .story-photo-space:hover {
   background: var(--color-room);
 }
-.story-choice {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: center;
-  min-height: 48px;
-  padding: 0.25rem 0.5rem;
-  border: 2px solid var(--color-line);
-  border-radius: 8px;
-  background: var(--color-paper);
-  line-height: 1.2;
-  text-align: center;
-  cursor: pointer;
-}
-.story-choice:has(:checked) {
-  border-color: var(--color-ink);
-  background: var(--color-ink);
-  color: white;
-  font-weight: 650;
-}
-
 /* Screens that cover the app */
 .story-full-screen {
   width: 100vw;

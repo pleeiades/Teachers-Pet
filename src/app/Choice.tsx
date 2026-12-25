@@ -18,7 +18,7 @@ export function Choice<T extends string>({
       <legend className="mb-1.5 font-semibold">{label}</legend>
       <div className="flex gap-2">
         {(Object.entries(options) as [T, string][]).map(([option, text]) => (
-          <label key={option} className="story-choice">
+          <label key={option} className="choice">
             <input
               type="radio"
               name={name}

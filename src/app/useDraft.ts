@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { attempt } from '../../app/toast.ts'
+import { attempt } from './toast.ts'
 
 /**
  * Saves a text box on every change. What was typed stays on screen until the

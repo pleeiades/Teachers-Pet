@@ -70,12 +70,26 @@ These are ready for any tool to use:
 | Find a picture, or take the teacher's own | `PicturePicker` in `src/library` |
 | Search from code, such as from a word list | `loadLibrary` and `searchPictures`, then `savePicture` |
 | Read words aloud | `useVoice` and `speak` in `src/speech/voice.ts` |
-| Make a PDF from drawn pages | `makePdf` in `src/print/pdf.ts` |
+| Draw A4 pages in millimetres and make a PDF | `startPage`, `fitText` and `pagesToPdf` in `src/print/draw.ts` |
+| Offer a few options in a row | `Choice` in `src/app` |
+| Save a text box as it's typed | `useDraft` in `src/app` |
 
 Once the app is released, a model change must also raise `SCHEMA` in `src/backup/contents.ts` and convert
 older backups.
 
 An editor can fill the screen: give its outer element the `full-screen` class, and the frame around it hides.
+
+## Topic builder
+
+- One word list makes a board, flash cards, a word wall and worksheets. `sheets.ts` decides what goes on each
+  page and `draw.ts` draws it, for the preview and the PDF alike.
+- **The board is a real ALD board**, made once. New words can be added to it later, but nothing already on it
+  moves or changes. The topic links to it with its own ID as well, so a copied topic starts without a board.
+- **Pictures are only suggested for an exact name**, and the teacher is asked to check them. A right name can
+  still be the wrong meaning: "season" shows someone adding salt.
+- **Nothing printed says how much support a worksheet gives.** A shape in the corner tells the teacher which
+  is which. The four levels are a proposal that teachers haven't checked yet.
+- Words are mixed up the same way every time, so a reprint matches the first print.
 
 ## Maths worksheets
 
@@ -100,7 +114,7 @@ An editor can fill the screen: give its outer element the `full-screen` class, a
 ## Look and wording
 
 - Colours and typefaces are at the top of `src/index.css`. Each tool has one colour, used on its tray and tab.
-- The handwriting typeface is only for tray labels, and for stories when the teacher chooses it.
+- The handwriting typeface is only for tray labels, tracing, and stories or topics when the teacher chooses it.
 - Atkinson Hyperlegible's zero has a slash. Use another typeface for numbers students read.
 - Anything to tap is at least 44 pixels high.
 - Write for a busy teacher: plain words, and what to do next when something fails.

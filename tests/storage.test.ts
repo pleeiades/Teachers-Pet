@@ -85,7 +85,7 @@ describe('backup and restore', () => {
     const before = await db.items.toArray()
     await Promise.all(db.tables.map((table) => table.clear()))
 
-    expect(await applyRestore(await openBackup(file, secret), 'keep-both')).toBe(5)
+    expect(await applyRestore(await openBackup(file, secret), 'keep-both')).toBe(6)
     expect(await db.items.toArray()).toEqual(before)
     expect(await db.students.toArray()).toEqual(contents.students)
     expect(await db.assets.count()).toBe(4)
@@ -113,7 +113,7 @@ describe('backup and restore', () => {
       const { id, updatedAt } = contents.items[0]!
       await db.items.update(id, { title: 'My version', updatedAt: updatedAt + mineChangedAt })
       const plan = await planRestore(contents)
-      expect([plan.added.length, plan.unchanged.length, plan.clashes.length]).toEqual([0, 4, 1])
+      expect([plan.added.length, plan.unchanged.length, plan.clashes.length]).toEqual([0, 5, 1])
       return { contents, id }
     }
 
