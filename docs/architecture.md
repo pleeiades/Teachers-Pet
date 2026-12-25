@@ -23,6 +23,9 @@ The only thing it accepts is a feedback message a teacher types and sends.
    browser tools that do.
 9. **Tests use made-up work.** Never commit real names or a real backup.
 
+**The privacy page makes promises about all of this.** When a change affects what's kept, sent or heard, update
+`src/privacy/PrivacyPage.tsx` and the notice on the feedback page in the same pull request.
+
 `security-headers.ts` is the one source for the headers. The local preview serves them. So does AWS, through
 `deploy/site.yaml`, which has to be updated by hand. See [deployment.md](deployment.md).
 

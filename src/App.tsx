@@ -5,6 +5,7 @@ import { Shell } from './app/Shell.tsx'
 import { BackupPage } from './backup/BackupPage.tsx'
 import { FeedbackPage } from './feedback/FeedbackPage.tsx'
 import { Home } from './home/Home.tsx'
+import { PrivacyPage } from './privacy/PrivacyPage.tsx'
 import { StudentPage } from './student/StudentPage.tsx'
 import { ItemPage } from './tools/ItemPage.tsx'
 import { ToolPage } from './tools/ToolPage.tsx'
@@ -38,6 +39,8 @@ function CurrentPage({ route }: { route: Exclude<Route, { page: 'student' }> }) 
       return <BackupPage />
     case 'feedback':
       return <FeedbackPage />
+    case 'privacy':
+      return <PrivacyPage />
     case 'whiteboard':
       return <route.screen.Page />
     case 'tool':

@@ -35,9 +35,14 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
       <UpdateBar />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 md:px-8 md:py-12">{children}</main>
       <footer className="shell-frame mx-auto w-full max-w-6xl px-4 pb-8 text-sm text-quiet md:px-8">
-        <a href="#/feedback" className="link mb-2 flex min-h-11 w-fit items-center text-base text-ink">
-          Send an idea or a problem
-        </a>
+        <div className="mb-2 flex flex-wrap gap-x-6 text-base text-ink">
+          <a href="#/feedback" className="link flex min-h-11 items-center">
+            Send an idea or a problem
+          </a>
+          <a href="#/privacy" className="link flex min-h-11 items-center">
+            Privacy
+          </a>
+        </div>
         Pictograms by Sergio Palao for{' '}
         <a className="link" href="https://arasaac.org" target="_blank" rel="noreferrer">
           ARASAAC

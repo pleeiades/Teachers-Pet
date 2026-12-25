@@ -10,6 +10,7 @@ export type Route =
   | { page: 'home' }
   | { page: 'backup' }
   | { page: 'feedback' }
+  | { page: 'privacy' }
   | { page: 'whiteboard'; screen: WhiteboardScreen }
   | { page: 'tool'; tool: Tool }
   | { page: 'item'; tool: Tool; id: string }
@@ -23,6 +24,7 @@ export function parseRoute(hash: string): Route {
   if (first === '') return { page: 'home' }
   if (first === 'backup' && !second) return { page: 'backup' }
   if (first === 'feedback' && !second) return { page: 'feedback' }
+  if (first === 'privacy' && !second) return { page: 'privacy' }
   const screen = SCREENS.find((s) => s.path === first)
   if (screen && !second) return { page: 'whiteboard', screen }
   const tool = TOOLS.find((t) => t.path === first)
