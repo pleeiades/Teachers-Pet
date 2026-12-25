@@ -8,6 +8,7 @@ import { TOOLS, type Tool } from '../tools/registry.ts'
 export type Route =
   | { page: 'home' }
   | { page: 'backup' }
+  | { page: 'feedback' }
   | { page: 'tool'; tool: Tool }
   | { page: 'item'; tool: Tool; id: string }
   /** Full screen for a student, with none of the teacher's menus. */
@@ -19,6 +20,7 @@ export function parseRoute(hash: string): Route {
   if (rest.length > 0) return { page: 'missing' }
   if (first === '') return { page: 'home' }
   if (first === 'backup' && !second) return { page: 'backup' }
+  if (first === 'feedback' && !second) return { page: 'feedback' }
   const tool = TOOLS.find((t) => t.path === first)
   if (!tool) return { page: 'missing' }
   if (view !== undefined) {

@@ -31,8 +31,13 @@ Parameters:
     Type: String
     Default: ''
     Description: Optional. Needed after joining a CloudFront plan, or the next update will try to remove it.
+  FeedbackDomain:
+    Type: String
+    Default: ''
+    Description: Optional. From the Outputs tab of the feedback stack. See docs/feedback.md.
 
 Conditions:
+  HasFeedback: !Not [!Equals [!Ref FeedbackDomain, '']]
   MakeProvider: !Equals [!Ref CreateGitHubProvider, 'yes']
   HasBudget: !Not [!Equals [!Ref BudgetEmail, '']]
   HasDomain: !Not [!Equals [!Ref DomainName, '']]
@@ -152,6 +157,16 @@ Resources:
         SigningBehavior: always
         SigningProtocol: sigv4
 
+  FeedbackAccess:
+    Type: AWS::CloudFront::OriginAccessControl
+    Condition: HasFeedback
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub '${AWS::StackName}-feedback'
+        OriginAccessControlOriginType: lambda
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
   # CloudFront's Free plan leaves out custom header policies but includes functions.
   # The values must match security-headers.ts. tests/deploy.test.ts compares them.
   Headers:
@@ -204,6 +219,15 @@ Resources:
             DomainName: !GetAtt Library.RegionalDomainName
             OriginAccessControlId: !GetAtt OriginAccess.Id
             S3OriginConfig: {}
+          - !If
+            - HasFeedback
+            - Id: feedback
+              DomainName: !Ref FeedbackDomain
+              OriginAccessControlId: !GetAtt FeedbackAccess.Id
+              CustomOriginConfig:
+                OriginProtocolPolicy: https-only
+                OriginSSLProtocols: [TLSv1.2]
+            - !Ref AWS::NoValue
         CacheBehaviors:
           - PathPattern: /library/*
             TargetOriginId: library
@@ -212,6 +236,18 @@ Resources:
             FunctionAssociations:
               - EventType: viewer-response
                 FunctionARN: !GetAtt Headers.FunctionARN
+          - !If
+            - HasFeedback
+            - PathPattern: /api/feedback
+              TargetOriginId: feedback
+              ViewerProtocolPolicy: https-only
+              AllowedMethods: [GET, HEAD, OPTIONS, PUT, PATCH, POST, DELETE]
+              CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad # AWS's CachingDisabled
+              OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac # AWS's AllViewerExceptHostHeader
+              FunctionAssociations:
+                - EventType: viewer-response
+                  FunctionARN: !GetAtt Headers.FunctionARN
+            - !Ref AWS::NoValue
         # Don't add an error page that serves the app. CloudFront skips the headers function
         # on errors, so the app would run without its Content Security Policy.
         DefaultCacheBehavior:

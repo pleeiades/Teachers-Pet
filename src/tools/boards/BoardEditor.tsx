@@ -139,25 +139,31 @@ function BoardName({ id, title }: { id: string; title: string }) {
 }
 
 function BoardSize({ item }: { item: Item<'board'> }) {
-  const { rows, cols, cells } = item.data
+  const { rows, cols } = item.data
 
-  const resize = (nextRows: number, nextCols: number) => {
-    if (!resizeBoard(item.data, nextRows, nextCols)) {
-      const filled = cells.filter((square) => !isBlank(square)).length
-      showToast(`That size has ${count(nextRows * nextCols, 'square')}, and this board uses ${filled}. Clear some squares first.`)
-      return
-    }
-    void attempt(
-      () => changeItem(item.id, 'board', (latest) => resizeBoard(latest, nextRows, nextCols) ?? latest),
+  const resize = async (change: { rows: number } | { cols: number }) => {
+    let problem = ''
+    await attempt(
+      () =>
+        // Works from the saved copy, because the other side may have only just changed.
+        changeItem(item.id, 'board', (latest) => {
+          const next = { rows: latest.rows, cols: latest.cols, ...change }
+          const resized = resizeBoard(latest, next.rows, next.cols)
+          if (resized) return resized
+          const used = latest.cells.filter((square) => !isBlank(square)).length
+          problem = `That size has ${count(next.rows * next.cols, 'square')}, and this board uses ${used}. Clear some squares first.`
+          return latest
+        }),
       'The new size couldn’t be saved.',
     )
+    if (problem) showToast(problem)
   }
 
   return (
     <fieldset className="flex gap-3">
       <legend className="sr-only">Board size</legend>
-      <SideLength label="Rows" value={rows} onChange={(next) => resize(next, cols)} />
-      <SideLength label="Columns" value={cols} onChange={(next) => resize(rows, next)} />
+      <SideLength label="Rows" value={rows} onChange={(next) => void resize({ rows: next })} />
+      <SideLength label="Columns" value={cols} onChange={(next) => void resize({ cols: next })} />
     </fieldset>
   )
 }

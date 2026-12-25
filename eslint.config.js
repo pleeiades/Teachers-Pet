@@ -25,9 +25,9 @@ export default defineConfig([
     },
   },
   {
-    // The one exception: copies a library picture from the app's own address,
-    // and sends nothing but the picture's number.
-    files: ['src/library/download.ts'],
-    rules: { 'no-restricted-globals': 'off' },
+    // The only exceptions: a message the teacher typed and chose to send, and
+    // copying a public picture by its number from the app's own address.
+    files: ['src/feedback/send.ts', 'src/library/download.ts'],
+    rules: { 'no-restricted-globals': ['error', 'XMLHttpRequest', 'WebSocket', 'EventSource'] },
   },
 ])
