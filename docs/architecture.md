@@ -85,6 +85,19 @@ A whiteboard screen is something the whole class watches, and it makes no saved 
 `src/whiteboard` and an entry in `src/whiteboard/screens.ts`, which gives it an address and a place on the home
 page. Wrap it in `WhiteboardFrame`, and call `useStayAwake` while it's running.
 
+A stylesheet a screen imports loads before `index.css`, so don't use `@layer` in it. That changes the order of
+the app's own layers and strips the styles from its buttons.
+
+## Visual timer
+
+- **It counts to a fixed end time**, so it stays right when the browser slows a hidden page down. The chimes are
+  booked on the audio clock for the same reason.
+- **It keeps going when the teacher opens another tool.** The tab keeps a copy in `sessionStorage` in case it
+  reloads, including what the class is doing now and next. Closing the tab forgets it. Only the choices, such as
+  the length and picture, are saved for next time.
+- **The ending is deliberately calm**, for students who find stopping hard: a colour change and one soft note when
+  it's nearly over, then a tick, three soft notes and what's next. Nothing flashes or repeats.
+
 ## Topic builder
 
 - One word list makes a board, flash cards, a word wall and worksheets. `sheets.ts` decides what goes on each

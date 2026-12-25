@@ -36,6 +36,7 @@ The browser tests need Chromium once: `npx playwright install chromium`.
 | `src/app` | Page frame, navigation, messages and updates |
 | `src/home` | The home page |
 | `src/tools` | One folder for each tool, and the list of tools |
+| `src/whiteboard` | Screens for the whole class to watch, such as the visual timer |
 | `src/library` | The picture search and picker, for any tool |
 | `src/speech` | Reading words aloud |
 | `src/print` | Drawing pages and writing PDFs |
