@@ -46,9 +46,9 @@ The database is IndexedDB, through Dexie, in `src/storage/db.ts`.
 - Never edit a released database version. Add a new one.
 
 **Student records are SENSITIVE** under Queensland's information classification framework. That means the
-`students` table, every progress graph and Social Story, and anything linked to a student. `src/storage/sensitivity.ts` decides,
-and any future sync must refuse them. They also stay off the home page and out of tab titles, because a class
-can see the screen and browser history can sync.
+`students` table, every progress graph and Social Story, any worksheet with answers on it, and anything linked
+to a student. `src/storage/sensitivity.ts` decides, and any future sync must refuse them. They also stay off
+the home page and out of tab titles, because a class can see the screen and browser history can sync.
 
 A student's name is deleted with the last piece of work linked to them. Undo brings back both.
 
@@ -92,6 +92,19 @@ A whiteboard screen is something the whole class watches, and it makes no saved 
 `src/whiteboard` and an entry in `src/whiteboard/screens.ts`, which gives it an address and a place on the home
 page. Wrap it in `WhiteboardFrame`, and call `useStayAwake` while it's running.
 
+A stylesheet a screen imports loads before `index.css`, so don't use `@layer` in it. That changes the order of
+the app's own layers and strips the styles from its buttons.
+
+## Visual timer
+
+- **It counts to a fixed end time**, so it stays right when the browser slows a hidden page down. The chimes are
+  booked on the audio clock for the same reason.
+- **It keeps going when the teacher opens another tool.** The tab keeps a copy in `sessionStorage` in case it
+  reloads, including what the class is doing now and next. Closing the tab forgets it. Only the choices, such as
+  the length and picture, are saved for next time.
+- **The ending is deliberately calm**, for students who find stopping hard: a colour change and one soft note when
+  it's nearly over, then a tick, three soft notes and what's next. Nothing flashes or repeats.
+
 ## Noise meter
 
 - **Sound is read into one short buffer, turned into a loudness number, and overwritten.** Each new reading
@@ -121,17 +134,22 @@ page. Wrap it in `WhiteboardFrame`, and call `useStayAwake` while it's running.
   so searching a whole sentence by itself would hint at what a student's story says.
 - **Reading aloud follows rule 7.** Turning the page or closing the story stops it, and nothing is recorded.
 
-## Maths worksheets
+## Fill-in worksheets
 
 - **The teacher's file is never stored.** Each page of a PDF or photo is redrawn as a flat JPEG, which drops
   links, scripts, form fields and hidden text.
 - **pdf.js runs without WebAssembly**, because that would need a weaker Content Security Policy.
   `build/pdf-reader-files.ts` ships its typefaces and slower JavaScript decoders. `deploy/check-site.ts`
   fails if hosting doesn't serve `.mjs` files as JavaScript.
-- **Symbols are outlines, not text**, in `glyphs.ts`. The screen, print and PDF all draw the same shapes.
+- **Each worksheet has a look**: its keypads, words, font and colour. Worksheets made before there was a choice are
+  saved without one, and `FIRST_LOOK` stands in for it. To add a keypad, start with `KEYPADS` in `model.ts`.
+- **A size is the height of a digit in every font.** `Glyph.tsx` draws for the screen and print, and `drawMark` in
+  `look.ts` for the PDF. Change them together.
+- **Answers are a student record**, because letters can spell a name. A worksheet leaves the home page once it has
+  any, and its title never goes in the browser tab.
 - **Undo lasts until the worksheet is closed.** Only where symbols ended up is saved, never when a
   student placed them.
-- **PDFs are written by `writePdf.ts`** and leave out the title, because it can contain a student's name.
+- **PDFs leave out the title** except as the file's name, because it can contain a student's name.
 
 ## Progress graphs
 

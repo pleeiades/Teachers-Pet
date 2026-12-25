@@ -108,7 +108,7 @@ describe('checking what is inside', () => {
   })
 
   it('says when the contents are from a newer version', async () => {
-    await expect(unpack(packAltered((m) => (m.schema = 2)))).rejects.toMatchObject({ problem: 'newer-version' })
+    await expect(unpack(packAltered((m) => (m.schema = 3)))).rejects.toMatchObject({ problem: 'newer-version' })
   })
 
   it('refuses contents that are empty or cut short', async () => {

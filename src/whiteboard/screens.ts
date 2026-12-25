@@ -1,4 +1,6 @@
 import type { ComponentType } from 'react'
+import { TimerPicture } from './timer/Pictures.tsx'
+import { TimerPage } from './timer/TimerPage.tsx'
 import { NoisePage } from './noise/NoisePage.tsx'
 import { NoisePicture } from './noise/NoisePicture.tsx'
 
@@ -16,6 +18,13 @@ export interface WhiteboardScreen {
 }
 
 export const SCREENS: readonly WhiteboardScreen[] = [
+  {
+    path: 'timer',
+    name: 'Visual timer',
+    description: 'Shows the class how long is left, and what’s next.',
+    Picture: TimerPicture,
+    Page: TimerPage,
+  },
   {
     path: 'noise',
     name: 'Noise meter',

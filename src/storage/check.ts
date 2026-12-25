@@ -54,6 +54,12 @@ export const nullable =
   (value, path) =>
     value === null ? null : check(value, path)
 
+/** For a field added after work was first saved. */
+export const optional =
+  <T>(check: Check<T>): Check<T | undefined> =>
+  (value, path) =>
+    value === undefined ? undefined : check(value, path)
+
 export const list =
   <T>(check: Check<T>, max: number): Check<T[]> =>
   (value, path) => {
@@ -62,8 +68,13 @@ export const list =
     return value.map((entry, i) => check(entry, `${path}[${i}]`))
   }
 
+type OptionalKeys<S> = { [K in keyof S]: undefined extends Infer<S[K]> ? K : never }[keyof S]
+type RecordOf<S> = { [K in Exclude<keyof S, OptionalKeys<S>>]: Infer<S[K]> } & {
+  [K in OptionalKeys<S>]?: Infer<S[K]>
+}
+
 export const record =
-  <S extends Record<string, Check<unknown>>>(shape: S): Check<{ [K in keyof S]: Infer<S[K]> }> =>
+  <S extends Record<string, Check<unknown>>>(shape: S): Check<RecordOf<S>> =>
   (value, path) => {
     if (typeof value !== 'object' || value === null || Array.isArray(value)) {
       throw new CheckError(path, 'is not a record')
@@ -76,7 +87,7 @@ export const record =
     for (const [key, check] of Object.entries(shape)) {
       result[key] = check(source[key], `${path}.${key}`)
     }
-    return result as { [K in keyof S]: Infer<S[K]> }
+    return result as RecordOf<S>
   }
 
 export const uuid = matching(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/)
