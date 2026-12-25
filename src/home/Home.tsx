@@ -3,12 +3,13 @@ import { PageTitle } from '../app/Page.tsx'
 import { describeDay } from '../app/dates.ts'
 import { itemHref } from '../app/router.ts'
 import { recentItems } from '../storage/items.ts'
+import { isStudentRecord } from '../storage/sensitivity.ts'
 import { TOOLS, toolFor } from '../tools/registry.ts'
 import { SafeKeeping } from './SafeKeeping.tsx'
 import { Tray } from './Tray.tsx'
 
 export function Home() {
-  const recent = useLiveQuery(() => recentItems(5))
+  const recent = useLiveQuery(() => recentItems(5, (item) => !isStudentRecord(item)))
   return (
     <>
       <PageTitle tab="Teacher’s Pet">What do you need today?</PageTitle>
@@ -27,7 +28,8 @@ export function Home() {
           </h2>
           {recent?.length === 0 && (
             <p className="mt-3 max-w-prose text-quiet">
-              Your five most recent pieces of work will be listed here.
+              Your five most recent pieces of work will be listed here. Progress graphs and Social Stories are
+              left out, in case the class can see this screen.
             </p>
           )}
           <ul className="mt-3">

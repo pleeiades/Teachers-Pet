@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { isStudentRecord } from '../src/storage/sensitivity.ts'
 import { storyModel, type StoryData } from '../src/tools/stories/model.ts'
 import { addPhotos, insertPage, movePage, newPage, newStory, removePage } from '../src/tools/stories/pages.ts'
 import { fitText, needsCredit, toSheets } from '../src/tools/stories/sheets.ts'
@@ -9,6 +10,10 @@ const story = (sentences: string[], layout: Partial<StoryData['layout']> = {}): 
   layout: { ...newStory().layout, ...layout },
 })
 const words = (data: StoryData) => data.pages.map((page) => page.sentence)
+
+it('treats every story as a student record', () => {
+  expect(isStudentRecord({ kind: 'story', studentId: null })).toBe(true)
+})
 
 describe('story pages', () => {
   it('accepts a new story and refuses an unknown layout', () => {

@@ -30,11 +30,6 @@ export function StoryPrint({
     setPreparing(true)
     await photosReady(printed.current!)
     setPreparing(false)
-    // Browsers suggest the tab's title as the PDF's name. It goes back straight
-    // after, so the story's title doesn't stay in the browser's history.
-    const tab = document.title
-    document.title = item.title
-    addEventListener('afterprint', () => (document.title = tab), { once: true })
     window.print()
   }
 

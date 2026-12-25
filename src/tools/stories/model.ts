@@ -3,7 +3,7 @@ import type { Model } from '../model.ts'
 
 /**
  * A story counts as sensitive student information. It can name or show a child,
- * and having one often implies a disability. It must never sync or be shared.
+ * and having one often implies a disability. `sensitivity.ts` keeps it from syncing.
  */
 
 export const MAX_PAGES = 100

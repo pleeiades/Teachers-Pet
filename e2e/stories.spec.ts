@@ -98,6 +98,17 @@ test('pages move by keyboard, and a deleted page can be put back', async ({ page
   await expect(page.getByLabel('Words on page 1')).toHaveValue('On Tuesday at 10:30 we go to the library.')
 })
 
+test('stories stay off the home page, where the class might see them', async ({ page }) => {
+  await writeStory(page)
+  await page.goto('/#/')
+  await expect(page.getByText('1 story')).toBeVisible()
+  await expect(page.getByText('Going to the library')).toHaveCount(0)
+  await expect(page.locator('main img')).toHaveCount(0)
+  await page.goto('/#/stories')
+  await expect(page.getByRole('link', { name: 'Going to the library' })).toBeVisible()
+  await expect(page.locator('main img')).toHaveCount(1)
+})
+
 test('a file that is not a photo is explained', async ({ page }) => {
   await page
     .getByLabel('Add a photo for page 1')
@@ -135,13 +146,12 @@ test('a story prints one A4 page for each sheet', async ({ page }) => {
   await page.evaluate(() => {
     window.print = () => {
       const photos = [...document.querySelectorAll<HTMLImageElement>('.story-print img')]
-      document.body.dataset.printed = `${document.title}, ${photos.filter((img) => img.naturalWidth > 0).length} photos`
-      dispatchEvent(new Event('afterprint'))
+      document.body.dataset.printed = `${photos.filter((img) => img.naturalWidth > 0).length} photos`
     }
   })
   await page.getByRole('button', { name: 'Print 5 A4 sheets' }).click()
   // The first photo is on the title page as well.
-  await expect(page.locator('body')).toHaveAttribute('data-printed', 'Going to the library, 4 photos')
+  await expect(page.locator('body')).toHaveAttribute('data-printed', '4 photos')
   await expect(page).toHaveTitle('Social Story | Teacher’s Pet')
   expect(pageSizes(await page.pdf({ preferCSSPageSize: true }))).toEqual(Array(5).fill('595x842'))
 
