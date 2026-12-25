@@ -1,4 +1,5 @@
 import Dexie, { type Table } from 'dexie'
+import type { NoiseSettings } from '../whiteboard/noise/level.ts'
 import type { Asset, Item, Student } from './types.ts'
 
 export interface Settings {
@@ -8,6 +9,8 @@ export interface Settings {
   backupKey: { key: CryptoKey; salt: Uint8Array<ArrayBuffer> }
   /** How a student's full-screen view is left. The PIN only slows a child down. It protects nothing. */
   studentView: { pin: string | null }
+  /** The teacher's choices for the noise meter. Never anything it heard. */
+  noise: NoiseSettings
 }
 
 class TeachersPetDatabase extends Dexie {

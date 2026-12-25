@@ -18,7 +18,10 @@ The only thing it accepts is a feedback message a teacher types and sends.
 5. **Keep the policy strict.** No inline scripts, `eval` or `unsafe-*`. React's `style` prop is fine.
 6. **Never record what a child does.** Student pages don't save, count or send taps.
 7. **Only use voices stored on the device.** Others send the words to a company. `src/speech` checks this.
-8. **Tests use made-up work.** Never commit real names or a real backup.
+8. **The microphone only measures loudness.** `src/whiteboard/noise/microphone.ts` is the one file that may open
+   it, and only a number leaves that file. Never record, save, send or transcribe sound. The lint rules ban the
+   browser tools that do.
+9. **Tests use made-up work.** Never commit real names or a real backup.
 
 `security-headers.ts` is the one source for the headers. The local preview serves them. So does AWS, through
 `deploy/site.yaml`, which has to be updated by hand. See [deployment.md](deployment.md).
@@ -79,6 +82,23 @@ Once the app is released, a model change must also raise `SCHEMA` in `src/backup
 older backups.
 
 An editor can fill the screen: give its outer element the `full-screen` class, and the frame around it hides.
+
+## Add a whiteboard screen
+
+A whiteboard screen is something the whole class watches, and it makes no saved work. Each has a folder in
+`src/whiteboard` and an entry in `src/whiteboard/screens.ts`, which gives it an address and a place on the home
+page. Wrap it in `WhiteboardFrame`, and call `useStayAwake` while it's running.
+
+## Noise meter
+
+- **Sound is read into one short buffer, turned into a loudness number, and overwritten.** Each new reading
+  replaces the last. Only the teacher's two settings are saved.
+- **The microphone is let go** when the teacher stops, leaves or hides the page. Coming back starts it again.
+- **It hears the room, not a child**, and can't tell who is talking. Don't add scores or a history of noise.
+- **Loud is dull on purpose.** The platypus leaves and nothing flashes or sounds, so there's no reward for
+  shouting, and no fright for a student who finds noise hard. Lilies already open stay open.
+- The bar isn't in decibels, because browsers can't calibrate a microphone. It can't be used for hearing safety.
+- The site's headers allow the microphone for our own pages only (`microphone=(self)`).
 
 ## Topic builder
 

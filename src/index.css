@@ -189,7 +189,50 @@
     z-index: 15;
   }
   body:has(.full-screen) .shell-frame {
-    display: none;
+    /* Otherwise a "flex" class on part of the frame wins, and the keyboard can still reach it. */
+    display: none !important;
+  }
+
+  /* The noise meter's creek. */
+  .creek-platypus {
+    transition: transform 1.4s ease-in-out;
+  }
+  .creek-bubbles {
+    transition: opacity 0.8s 0.6s;
+  }
+  .creek-lily {
+    animation: lily-opens 1.2s ease-out;
+  }
+  @keyframes lily-opens {
+    from {
+      transform: scale(0);
+    }
+  }
+
+  /* A classroom whiteboard, with its metal frame and pen ledge. */
+  .whiteboard {
+    position: relative;
+    flex: none;
+    width: 8.5rem;
+    aspect-ratio: 8 / 5;
+    margin-bottom: 0.4rem;
+    overflow: visible;
+    border: 4px solid #a9b6c0;
+    border-radius: 5px;
+    background: var(--color-paper);
+  }
+  .whiteboard > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .whiteboard::after {
+    content: '';
+    position: absolute;
+    inset: auto 12% -0.65rem;
+    height: 0.35rem;
+    border-radius: 0 0 3px 3px;
+    background: #7f8f9b;
   }
 
   /* A classroom tote tray, seen from the front, with the latest work standing in it. */
@@ -272,5 +315,6 @@
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
+    animation: none !important;
   }
 }
