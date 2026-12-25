@@ -29,6 +29,7 @@ async function restoreSample(page: Page) {
 test('a new teacher sees an empty home page', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('What do you need today?')
+  await expect(page.getByText('Test site. Please use made-up names')).toBeVisible()
   await expect(page.getByRole('main').getByRole('link', { name: 'ALD boards Empty' })).toBeVisible()
   await expectAccessible(page)
 })
@@ -119,6 +120,14 @@ test('the server sends the security policy', async ({ request }) => {
   expect(policy).not.toContain('unsafe')
 })
 
+test('the privacy page is one press away and says where feedback goes', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Privacy' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Privacy')
+  await expect(page.getByRole('main')).toContainText('stores it in the United States')
+  await expectAccessible(page)
+})
+
 test('a teacher can send feedback, and only what they typed is sent', async ({ page }) => {
   await restoreSample(page)
   const sent: unknown[] = []
@@ -131,6 +140,8 @@ test('a teacher can send feedback, and only what they typed is sent', async ({ p
   await page.getByRole('link', { name: 'Send an idea or a problem' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Send an idea or a problem')
   await expectAccessible(page)
+
+  await expect(page.getByRole('main')).toContainText('stores it in the United States')
 
   const box = page.getByLabel('Your message')
   const send = page.getByRole('button', { name: 'Send', exact: true })

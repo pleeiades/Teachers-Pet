@@ -45,6 +45,7 @@ The browser tests need Chromium once: `npx playwright install chromium`.
 | `src/storage` | The on-device database |
 | `src/backup` | Making, checking and restoring backups |
 | `src/feedback` | The page for sending an idea or a problem |
+| `src/privacy` | The privacy page, and the contact shown on it |
 | `build` | The service worker that makes the app work offline, and the extra files the PDF reader needs |
 | `deploy` | The AWS setup, and the scripts that publish to it |
 

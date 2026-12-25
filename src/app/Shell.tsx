@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { useBackupStatus } from '../backup/status.ts'
 import { TOOLS } from '../tools/registry.ts'
 import { toolHref, type Route } from './router.ts'
+import { isTestSite } from './site.ts'
 import { ToastBar } from './ToastBar.tsx'
 import { switchToNewVersion, useUpdateReady } from './updates.ts'
 
@@ -10,6 +11,11 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
   return (
     <div className="flex min-h-dvh flex-col pb-[calc(4.25rem+env(safe-area-inset-bottom))] md:pb-0">
       <header className="shell-frame border-b border-line bg-paper pt-[env(safe-area-inset-top)]">
+        {isTestSite() && (
+          <p className="bg-sunshine px-4 py-2 text-center font-semibold">
+            Test site. Please use made-up names and work only.
+          </p>
+        )}
         <div className="mx-auto flex max-w-6xl items-center gap-6 px-4 md:px-8">
           <a href="#/" className="flex min-h-14 items-center gap-2.5 text-lg font-bold whitespace-nowrap">
             <img src="/icon.svg" alt="" className="size-8 rounded-md" />
@@ -35,9 +41,14 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
       <UpdateBar />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 md:px-8 md:py-12">{children}</main>
       <footer className="shell-frame mx-auto w-full max-w-6xl px-4 pb-8 text-sm text-quiet md:px-8">
-        <a href="#/feedback" className="link mb-2 flex min-h-11 w-fit items-center text-base text-ink">
-          Send an idea or a problem
-        </a>
+        <div className="mb-2 flex flex-wrap gap-x-6 text-base text-ink">
+          <a href="#/feedback" className="link flex min-h-11 items-center">
+            Send an idea or a problem
+          </a>
+          <a href="#/privacy" className="link flex min-h-11 items-center">
+            Privacy
+          </a>
+        </div>
         Pictograms by Sergio Palao for{' '}
         <a className="link" href="https://arasaac.org" target="_blank" rel="noreferrer">
           ARASAAC

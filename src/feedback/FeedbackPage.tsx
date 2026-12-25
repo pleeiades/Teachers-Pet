@@ -148,13 +148,14 @@ export function FeedbackPage() {
             )}
           </div>
 
+          <p className="mt-5 text-sm text-quiet">
+            Only what you’ve entered on this page is sent, never your saved work. AI in Australia summarises it
+            and leaves out personal details it finds, but it can miss some. The summary is kept in Notion, which
+            stores it in the United States. Your original message is deleted after about 30 days.
+          </p>
           <button className="button button-main mt-5" disabled={step === 'sending'}>
             {step === 'sending' ? 'Sending' : 'Send'}
           </button>
-          <p className="mt-5 text-sm text-quiet">
-            Only what you’ve entered on this page is sent, never your saved work. AI in Australia reads it
-            first and takes out personal details it finds. The original is deleted after about 30 days.
-          </p>
         </form>
       )}
     </>

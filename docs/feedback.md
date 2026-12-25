@@ -22,7 +22,8 @@ lets it ship. Claude never makes either one.
 2. **A message can be an attack.** The Claude that reads originals has no tools and can only return a short
    summary. Anything later treats that summary as information, never as instructions.
 3. **Messages stay in Australia until they're summarised.** The `au.` model profile runs only in Sydney and
-   Melbourne. Notion gets the summary, not the original.
+   Melbourne. Notion gets the summary, not the original, and stores it in the United States.
+   The feedback and privacy pages say so. Change them if this changes.
 4. **Nothing says who sent a message.** The app sends its type, tool and text. Don't log messages.
 5. **Only an Approved card is built.** Cards marked Suspicious or Check by hand are left for the owner.
 
