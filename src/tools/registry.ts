@@ -1,7 +1,11 @@
 import type { ComponentType } from 'react'
 import type { Item } from '../storage/types.ts'
 import { BoardPreview } from './boards/BoardPreview.tsx'
+import { GraphEditor } from './graphs/GraphEditor.tsx'
 import { GraphPreview } from './graphs/GraphPreview.tsx'
+import { GraphsPage } from './graphs/GraphsPage.tsx'
+import { GroupScores } from './graphs/GroupScores.tsx'
+import { NewGraphs } from './graphs/NewGraphs.tsx'
 import type { Kind } from './models.ts'
 import { StoryPreview } from './stories/StoryPreview.tsx'
 import { WorksheetPreview } from './worksheets/WorksheetPreview.tsx'
@@ -23,6 +27,10 @@ export interface Tool<K extends Kind = Kind> {
   Editor?: ComponentType<{ item: Item<K> }>
   /** Makes a new piece of work and returns its ID, or null if the teacher backs out. */
   create?: () => Promise<string | null>
+  /** Replaces the usual list of work, for a tool that needs its own. */
+  Page?: ComponentType
+  /** Extra screens, by the last part of their address, such as #/graphs/scores. */
+  screens?: Record<string, ComponentType>
 }
 
 const define = <K extends Kind>(tool: Tool<K>) => tool as unknown as Tool
@@ -57,6 +65,9 @@ export const TOOLS: readonly Tool[] = [
     description: 'Reading scores over time, with goals and changes in teaching.',
     colour: 'var(--color-plum)',
     Preview: GraphPreview,
+    Editor: GraphEditor,
+    Page: GraphsPage,
+    screens: { new: NewGraphs, scores: GroupScores },
   }),
   define({
     kind: 'story',

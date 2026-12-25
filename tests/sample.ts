@@ -42,6 +42,7 @@ export async function sampleContents(createdAt = Date.UTC(2026, 11, 1)): Promise
     }),
     item(3, 'graph', 'Oral reading, Term 4', {
       measure: 'Words read correctly',
+      group: 'Purple group',
       xAxisLabel: 'Date',
       yAxisLabel: 'Score',
       yAxisMin: 0,

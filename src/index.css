@@ -5,6 +5,7 @@
 @theme {
   --font-sans: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
   /* Its zero has a slash, so numbers students read need another typeface. */
+  --font-graph: Arial, Helvetica, sans-serif;
   /* The handwriting taught in Queensland schools. Only for names on trays. */
   --font-label: 'Edu QLD Beginner', 'Atkinson Hyperlegible Next Variable', cursive;
 

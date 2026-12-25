@@ -84,4 +84,12 @@ export const uuid = matching(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[
 export const assetId = matching(/^[0-9a-f]{64}$/)
 /** Milliseconds since 1970, up to the year 2100. */
 export const timestamp = whole(0, 4_102_444_800_000)
-export const isoDate = matching(/^\d{4}-\d{2}-\d{2}$/)
+/** A real day, written YYYY-MM-DD. */
+export const isoDate: Check<string> = (value, path) => {
+  const day = matching(/^\d{4}-\d{2}-\d{2}$/)(value, path)
+  const time = Date.parse(day)
+  if (Number.isNaN(time) || new Date(time).toISOString().slice(0, 10) !== day) {
+    throw new CheckError(path, 'is not a real date')
+  }
+  return day
+}
