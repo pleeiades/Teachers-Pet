@@ -10,6 +10,8 @@ if (!site) throw new Error('Give the address of the site to check')
 const types: Record<string, RegExp> = {
   '.html': /^text\/html/,
   '.js': /^(text|application)\/javascript/,
+  // The PDF reader's worker, which won't start if it's sent as anything else.
+  '.mjs': /^(text|application)\/javascript/,
   '.css': /^text\/css/,
   '.svg': /^image\/svg\+xml/,
   '.webmanifest': /^application\/manifest\+json/,

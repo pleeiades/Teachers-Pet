@@ -1,9 +1,9 @@
-import { expect, type Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { pack } from '../src/backup/contents.ts'
 import { makeBackupKey, seal } from '../src/backup/format.ts'
 import { sampleContents } from '../tests/sample.ts'
-import { expectAccessible, test } from './watched.ts'
+import { expect, expectAccessible, test } from './fixtures.ts'
 
 const SECRET = 'maple rocket tidy lantern'
 

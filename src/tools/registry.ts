@@ -13,6 +13,8 @@ import type { Kind } from './models.ts'
 import { createStory } from './stories/create.ts'
 import { StoryEditor } from './stories/StoryEditor.tsx'
 import { StoryPreview } from './stories/StoryPreview.tsx'
+import { createWorksheet } from './worksheets/create.ts'
+import { WorksheetEditor } from './worksheets/WorksheetEditor.tsx'
 import { WorksheetPreview } from './worksheets/WorksheetPreview.tsx'
 
 export interface Tool<K extends Kind = Kind> {
@@ -65,6 +67,8 @@ export const TOOLS: readonly Tool[] = [
     description: 'Place numbers and symbols on any worksheet, without a pencil.',
     colour: 'var(--color-tangerine)',
     Preview: WorksheetPreview,
+    Editor: WorksheetEditor,
+    create: createWorksheet,
   }),
   define({
     kind: 'graph',

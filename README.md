@@ -4,8 +4,8 @@ A web app that helps primary school teachers make, adapt and track classroom mat
 teacher makes stays in their own browser. There are no accounts, analytics or servers that hold their work.
 Teachers can choose to send feedback, which never includes saved work.
 
-The home page, on-device storage, encrypted backup, ALD boards and progress graphs are built. Maths
-worksheets and Social Stories are next.
+The home page, on-device storage, encrypted backup and all four tools are built: ALD boards, maths
+worksheets, progress graphs and Social Stories.
 
 ## Run it
 
@@ -23,7 +23,7 @@ npm run preview    # serve the build with its real security headers
 
 ```sh
 npm run lint
-npm test           # storage, backup, picture search and printing
+npm test           # everything that doesn't need a browser
 npm run e2e        # the built app at computer, tablet and phone sizes
 ```
 
@@ -43,7 +43,7 @@ The browser tests need Chromium once: `npx playwright install chromium`.
 | `src/storage` | The on-device database |
 | `src/backup` | Making, checking and restoring backups |
 | `src/feedback` | The page for sending an idea or a problem |
-| `build` | The service worker that makes the app work offline |
+| `build` | The service worker that makes the app work offline, and the extra files the PDF reader needs |
 | `deploy` | The AWS setup, and the scripts that publish to it |
 
 [docs/architecture.md](docs/architecture.md) covers the rules that protect teachers' data and how to add a
@@ -57,3 +57,6 @@ tool. [docs/picture-library.md](docs/picture-library.md) covers the pictures.
   [CC BY-NC-SA](https://creativecommons.org/licenses/by-nc-sa/4.0/).
 - Backup word list: adapted from the [EFF short wordlist](https://www.eff.org/dice),
   [CC BY 3.0 US](https://creativecommons.org/licenses/by/3.0/us/).
+- Maths symbols: outlines from [Andika](https://software.sil.org/andika/), © SIL Global,
+  [SIL Open Font License 1.1](https://openfontlicense.org).
+- PDF reading: [PDF.js](https://mozilla.github.io/pdf.js/), Apache License 2.0.

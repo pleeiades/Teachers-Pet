@@ -149,6 +149,16 @@
     font-size: clamp(0.55rem, min(24cqh, 18cqw, 155cqw / var(--longest)), 4rem);
   }
 
+  /* An editor that fills the screen. It hides the frame, so nothing behind it can be reached. */
+  .full-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 15;
+  }
+  body:has(.full-screen) .shell-frame {
+    display: none;
+  }
+
   /* A classroom tote tray, seen from the front, with the latest work standing in it. */
   .tray {
     position: relative;

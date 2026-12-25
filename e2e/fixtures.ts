@@ -25,3 +25,5 @@ export async function expectAccessible(page: Page) {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
   expect(overflow, 'the page should not scroll sideways').toBeLessThanOrEqual(0)
 }
+
+export { expect }

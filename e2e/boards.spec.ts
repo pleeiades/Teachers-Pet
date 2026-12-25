@@ -1,7 +1,7 @@
-import { expect, type Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { sampleContents } from '../tests/sample.ts'
-import { expectAccessible, test } from './watched.ts'
+import { expect, expectAccessible, test } from './fixtures.ts'
 
 /** Records what is spoken, because test browsers have no voices. */
 async function giveVoice(page: Page) {
