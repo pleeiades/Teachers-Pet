@@ -51,15 +51,15 @@ export async function drawPicture(blob: Blob): Promise<HTMLCanvasElement> {
   return canvas
 }
 
-export async function loadPage(page: WorksheetPage): Promise<Blob> {
-  const asset = await db.assets.get(page.image)
-  if (!asset) throw new Error('The picture of this page is missing.')
+export async function loadImage(id: string): Promise<Blob> {
+  const asset = await db.assets.get(id)
+  if (!asset) throw new Error('A picture on this worksheet is missing.')
   return new Blob([asset.bytes], { type: asset.type })
 }
 
 /** Turns a page a quarter to the right. */
 export async function turnPage(page: WorksheetPage): Promise<WorksheetPage> {
-  const upright = await drawPicture(await loadPage(page))
+  const upright = await drawPicture(await loadImage(page.image))
   const { canvas, context } = makeCanvas(upright.height, upright.width)
   context.translate(canvas.width, 0)
   context.rotate(Math.PI / 2)

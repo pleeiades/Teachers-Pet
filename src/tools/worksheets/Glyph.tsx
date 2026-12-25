@@ -1,11 +1,23 @@
-import { FONTS, SHAPES, SHAPE_STROKE } from './look.ts'
-import type { Look, Mark } from './model.ts'
+import { AssetImage } from '../../storage/AssetImage.tsx'
+import { FONTS, heightOf, SHAPES, SHAPE_STROKE } from './look.ts'
+import type { Look, Mark, Stamp } from './model.ts'
 
 /**
  * A symbol, letter or word where a digit is `--size` high. The hidden text makes
  * room for it, and the drawing puts its middle in the same place in every browser.
  */
-export function Glyph({ symbol, font }: { symbol: string; font: Look['font'] }) {
+export function Glyph({ symbol, picture, font, src }: Stamp & {
+  font: Look['font']
+  /** The picture's address if it's already loaded, for printing. */
+  src?: string
+}) {
+  if (picture) {
+    return (
+      <span className="glyph glyph-picture" aria-hidden="true">
+        {src ? <img src={src} alt="" /> : <AssetImage id={picture.image} alt="" />}
+      </span>
+    )
+  }
   const shape = SHAPES[symbol]
   if (shape) {
     return (
@@ -46,8 +58,8 @@ export function Glyph({ symbol, font }: { symbol: string; font: Look['font'] }) 
 }
 
 /** Places something on a page. The page is a size container, so `cqw` is a share of its width. */
-export const markStyle = ({ x, y, size }: Pick<Mark, 'x' | 'y' | 'size'>) => ({
-  left: `${x * 100}%`,
-  top: `${y * 100}%`,
-  '--size': `${size * 100}cqw`,
+export const markStyle = (mark: Mark) => ({
+  left: `${mark.x * 100}%`,
+  top: `${mark.y * 100}%`,
+  '--size': `${heightOf(mark) * 100}cqw`,
 })

@@ -7,8 +7,8 @@ import { turnMark } from './edits.ts'
 import { worksheetPdf } from './exportPdf.ts'
 import { Glyph } from './Glyph.tsx'
 import { Keypad } from './Keypad.tsx'
-import { COLOURS, FIRST_LOOK, nameOf } from './look.ts'
-import { MAX_MARKS, MAX_PAGES, type Look, type Mark, type WorksheetPage } from './model.ts'
+import { COLOURS, FIRST_LOOK, labelOf, sameStamp } from './look.ts'
+import { MAX_MARKS, MAX_PAGES, type Look, type Mark, type Stamp, type WorksheetPage } from './model.ts'
 import { turnPage } from './pageImage.ts'
 import { PrintPages } from './PrintPages.tsx'
 import { SetUp } from './SetUp.tsx'
@@ -33,7 +33,7 @@ export function FillIn({ item, starting }: { item: Item<'worksheet'>; starting: 
   const [size, setSize] = useState(item.data.symbolSize)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [focusOn, setFocusOn] = useState<string | null>(null)
-  const [picked, setPicked] = useState<string | null>(null)
+  const [picked, setPicked] = useState<Stamp | null>(null)
   const [printing, setPrinting] = useState<{ pages: WorksheetPage[]; marks: Mark[]; look: Look; run: number } | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const [readyPdf, setReadyPdf] = useState<File | null>(null)
@@ -47,12 +47,12 @@ export function FillIn({ item, starting }: { item: Item<'worksheet'>; starting: 
   const page = pages[pageIndex]!
   const selected = marks.find((mark) => mark.id === selectedId) ?? null
 
-  const place = (symbol: string, x: number, y: number) => {
+  const place = ({ symbol, picture }: Stamp, x: number, y: number) => {
     if (marks.length >= MAX_MARKS) {
       showToast('This worksheet is full. Make another one for the rest.')
       return null
     }
-    const mark: Mark = { id: crypto.randomUUID(), page: pageIndex, symbol, x: onPage(x), y: onPage(y), size }
+    const mark: Mark = { id: crypto.randomUUID(), page: pageIndex, symbol, x: onPage(x), y: onPage(y), size, ...(picture && { picture }) }
     commit({ before: [], after: [mark] })
     return mark
   }
@@ -64,7 +64,7 @@ export function FillIn({ item, starting }: { item: Item<'worksheet'>; starting: 
     sheet.current?.focus({ preventScroll: true })
   }
 
-  const { dragging, overKeypad, startDrag, ghostRef, wasDrag } = useSymbolDrag({ page: sheet, scroller, keypad }, ({ symbol, mark }, drop) => {
+  const { dragging, overKeypad, startDrag, ghostRef, wasDrag } = useSymbolDrag({ page: sheet, scroller, keypad }, ({ mark, ...stamp }, drop) => {
     setPicked(null)
     if (mark) {
       if (drop.on === 'page') {
@@ -72,18 +72,18 @@ export function FillIn({ item, starting }: { item: Item<'worksheet'>; starting: 
         setSelectedId(mark.id)
       } else if (drop.on === 'keypad') remove(mark)
     } else if (drop.on === 'page') {
-      place(symbol, drop.x, drop.y)
+      place(stamp, drop.x, drop.y)
       setSelectedId(null)
     }
   })
 
-  const pressKey = (symbol: string, withKeyboard: boolean) => {
+  const pressKey = (stamp: Stamp, withKeyboard: boolean) => {
     if (wasDrag() && !withKeyboard) return
     setSelectedId(null)
-    if (!withKeyboard) return setPicked(symbol === picked ? null : symbol)
+    if (!withKeyboard) return setPicked(sameStamp(picked, stamp) ? null : stamp)
     // Without a pointer there's nothing to tap with, so it starts in the middle of what's showing.
     const middle = visibleMiddle(sheet.current!, scroller.current!)
-    const mark = place(symbol, middle.x, middle.y)
+    const mark = place(stamp, middle.x, middle.y)
     if (!mark) return
     setPicked(null)
     setFocusOn(mark.id)
@@ -130,7 +130,7 @@ export function FillIn({ item, starting }: { item: Item<'worksheet'>; starting: 
   }
 
   const hint = picked
-    ? `Tap the page where ${nameOf(picked)} goes.`
+    ? `Tap the page where ${labelOf(picked)} goes.`
     : selected
       ? 'Drag it to move it, or press the bin.'
       : 'Drag one onto the page, or tap it and then tap the page.'
@@ -200,7 +200,7 @@ export function FillIn({ item, starting }: { item: Item<'worksheet'>; starting: 
               lifted={dragging?.mark?.id ?? null}
               focusOn={focusOn}
               placing={picked !== null}
-              onGrab={(event, mark) => startDrag(event, { symbol: mark.symbol, mark, size: mark.size })}
+              onGrab={(event, mark) => startDrag(event, { symbol: mark.symbol, picture: mark.picture, mark, size: mark.size })}
               onTap={({ x, y }, mark) => {
                 if (wasDrag()) return
                 if (picked) {
@@ -224,14 +224,14 @@ export function FillIn({ item, starting }: { item: Item<'worksheet'>; starting: 
           canRemove={selected !== null}
           removing={overKeypad && dragging?.mark != null}
           onSize={chooseSize}
-          onDragKey={(event, symbol) => startDrag(event, { symbol, mark: null, size })}
+          onDragKey={(event, stamp) => startDrag(event, { ...stamp, mark: null, size })}
           onPressKey={pressKey}
           onRemove={() => selected && remove(selected)}
         />
       </div>
       {dragging && (
         <div ref={ghostRef} className="ghost" style={{ '--size': `${dragging.height}px`, color: COLOURS[look.colour].value }}>
-          <Glyph symbol={dragging.symbol} font={look.font} />
+          <Glyph symbol={dragging.symbol} picture={dragging.picture} font={look.font} />
         </div>
       )}
       {settingUp && (

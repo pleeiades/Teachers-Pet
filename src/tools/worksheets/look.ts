@@ -1,4 +1,4 @@
-import type { Look, Mark } from './model.ts'
+import type { Look, Mark, Stamp } from './model.ts'
 
 export interface Font {
   name: string
@@ -58,6 +58,23 @@ export function nameOf(symbol: string): string {
   if (/^[A-Z]$/.test(symbol)) return `capital ${symbol}`
   return SHAPES[symbol]?.name ?? NAMES[symbol] ?? symbol
 }
+
+/** What to call something placed, which might be a picture. */
+export function labelOf({ symbol, picture }: Stamp): string {
+  if (!picture) return nameOf(symbol)
+  return /\bpicture\b/i.test(symbol) ? symbol : `${symbol} picture`
+}
+
+export const sameStamp = (a: Stamp | null, b: Stamp) => a?.symbol === b.symbol && a.picture?.image === b.picture?.image
+
+/** A picture needs more room than a digit to be clear. */
+const PICTURE_SCALE = 2.5
+
+/** How high something is on the page, as a share of the page's width. */
+export const heightOf = ({ picture, size }: Pick<Mark, 'picture' | 'size'>) => (picture ? size * PICTURE_SCALE : size)
+
+/** ARASAAC's licence asks for credit wherever its pictures are printed. */
+export const needsCredit = (marks: Mark[]) => marks.some((mark) => mark.picture?.arasaacId)
 
 const css = ({ weight, family }: Font, size: number) => `${weight} ${size}px "${family}", sans-serif`
 
