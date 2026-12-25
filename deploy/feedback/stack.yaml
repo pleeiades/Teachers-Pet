@@ -1,0 +1,228 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: "Teacher's Pet: receives feedback, has Claude take out personal details, and fills the private backlog"
+
+# Create this by hand in Sydney (ap-southeast-2), after the site's own stack. docs/feedback.md has the steps.
+# GitHub can't change anything here.
+
+Parameters:
+  Site:
+    Type: String
+    AllowedValues: [test, live]
+  DistributionId:
+    Type: String
+    Description: From the Outputs tab of the site's own stack
+  Backlog:
+    Type: String
+    AllowedPattern: '[0-9a-f-]{32,36}'
+    Description: The ID of the Notion backlog's data source
+  AlertEmail:
+    Type: String
+    Description: Emailed when messages can't be read, such as when the Notion token has been removed
+  Model:
+    Type: String
+    Default: au.anthropic.claude-haiku-5-5
+    AllowedPattern: 'au\.anthropic\..+'
+    Description: The "au." profiles only run in Sydney and Melbourne
+
+Resources:
+  Messages:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
+      BillingMode: PAY_PER_REQUEST
+      # A flood of messages hits this limit instead of the bill.
+      OnDemandThroughput:
+        MaxReadRequestUnits: 50
+        MaxWriteRequestUnits: 10
+      SSESpecification:
+        SSEEnabled: true
+      TimeToLiveSpecification:
+        AttributeName: deleteAt
+        Enabled: true
+
+  ReceiveLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${AWS::StackName}-receive'
+      RetentionInDays: 30
+
+  ReceiveRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: receive
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: dynamodb:PutItem
+                Resource: !GetAtt Messages.Arn
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt ReceiveLogs.Arn
+
+  Receive:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub '${AWS::StackName}-receive'
+      Runtime: nodejs22.x
+      Architectures: [arm64]
+      Handler: index.handler
+      MemorySize: 256
+      Timeout: 10
+      Role: !GetAtt ReceiveRole.Arn
+      Environment:
+        Variables:
+          TABLE: !Ref Messages
+      Code:
+        ZipFile: |
+          # receive.cjs
+
+  # Only this site's CloudFront can call the function. It can't be reached directly.
+  ReceiveUrl:
+    Type: AWS::Lambda::Url
+    Properties:
+      TargetFunctionArn: !GetAtt Receive.Arn
+      AuthType: AWS_IAM
+
+  SiteCanUseUrl:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !GetAtt Receive.Arn
+      Action: lambda:InvokeFunctionUrl
+      Principal: cloudfront.amazonaws.com
+      SourceArn: !Sub 'arn:aws:cloudfront::${AWS::AccountId}:distribution/${DistributionId}'
+
+  SiteCanInvoke:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !GetAtt Receive.Arn
+      Action: lambda:InvokeFunction
+      Principal: cloudfront.amazonaws.com
+      SourceArn: !Sub 'arn:aws:cloudfront::${AWS::AccountId}:distribution/${DistributionId}'
+
+  ReadLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${AWS::StackName}-read'
+      RetentionInDays: 30
+
+  ReadRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: read
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [dynamodb:Scan, dynamodb:UpdateItem]
+                Resource: !GetAtt Messages.Arn
+              - Effect: Allow
+                Action: bedrock:InvokeModel
+                Resource:
+                  - !Sub 'arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/${Model}'
+                  - arn:aws:bedrock:ap-southeast-2::foundation-model/anthropic.*
+                  - arn:aws:bedrock:ap-southeast-4::foundation-model/anthropic.*
+              - Effect: Allow
+                Action: ssm:GetParameter
+                Resource: !Sub 'arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/teachers-pet/backlog-token'
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt ReadLogs.Arn
+
+  Read:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub '${AWS::StackName}-read'
+      Runtime: nodejs22.x
+      Architectures: [arm64]
+      Handler: index.handler
+      MemorySize: 256
+      Timeout: 900
+      Role: !GetAtt ReadRole.Arn
+      Environment:
+        Variables:
+          TABLE: !Ref Messages
+          MODEL: !Ref Model
+          BACKLOG: !Ref Backlog
+          SITE: !Ref Site
+          TOKEN_NAME: /teachers-pet/backlog-token
+      Code:
+        ZipFile: |
+          # read.cjs
+
+  # A second try straight after a failure could add the same message twice.
+  ReadOnce:
+    Type: AWS::Lambda::EventInvokeConfig
+    Properties:
+      FunctionName: !Ref Read
+      Qualifier: $LATEST
+      MaximumRetryAttempts: 0
+
+  EveryMorning:
+    Type: AWS::Events::Rule
+    Properties:
+      Description: 6 am in Brisbane
+      ScheduleExpression: cron(0 20 * * ? *)
+      Targets:
+        - Id: read
+          Arn: !GetAtt Read.Arn
+
+  ScheduleCanRead:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !GetAtt Read.Arn
+      Action: lambda:InvokeFunction
+      Principal: events.amazonaws.com
+      SourceArn: !GetAtt EveryMorning.Arn
+
+  Alerts:
+    Type: AWS::SNS::Topic
+    Properties:
+      Subscription:
+        - Protocol: email
+          Endpoint: !Ref AlertEmail
+
+  ReadFailed:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: Feedback couldn't be read. Check the Notion token first, then the function's log.
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref Read
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Alerts]
+
+Outputs:
+  FeedbackDomain:
+    Description: Put this in the FeedbackDomain setting of the site's own stack
+    Value: !Select [2, !Split ['/', !GetAtt ReceiveUrl.FunctionUrl]]

@@ -1,12 +1,16 @@
 # Architecture
 
 Teacher's Pet is a static site. The server hands out the app's files and never receives saved work.
+The only thing it accepts is a feedback message a teacher types and sends.
 
 ## Rules that protect teachers' data
 
 1. **Saved work never leaves the device**, except in a backup, PDF or print the teacher makes. The lint
    rules ban `fetch` and similar calls in `src`, and the Content Security Policy blocks other sites.
+   The one exception is `src/feedback/send.ts`, which sends only what's typed on the feedback page.
+   Don't add a second. See [feedback.md](feedback.md).
 2. **Anything typed can contain a child's name.** Don't send it to a service or put it in a page address.
+   Feedback is handled as if it does.
 3. **Files from outside are hostile until checked.** This covers backups, images and worksheets.
 4. **Few dependencies.** Any package can read all saved work once it's in the app. Versions are locked
    and install scripts are off. Prefer a short piece of our own code to a package.
