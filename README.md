@@ -3,8 +3,8 @@
 A web app that helps primary school teachers make, adapt and track classroom materials. Everything a
 teacher makes stays in their own browser. There are no accounts, analytics or servers that hold their work.
 
-The home page, on-device storage, and encrypted backup and restore are built. The four tools (ALD boards,
-maths worksheets, progress graphs and Social Stories) are next.
+The home page, on-device storage, encrypted backup and restore, and the maths worksheet tool are built. ALD
+boards, progress graphs and Social Stories are next.
 
 ## Run it
 
@@ -21,7 +21,7 @@ npm run preview    # serve the build with its real security headers
 
 ```sh
 npm run lint
-npm test           # storage and backup
+npm test           # storage, backup and worksheets
 npm run e2e        # the built app at computer, tablet and phone sizes
 ```
 
@@ -36,7 +36,7 @@ The browser tests need Chromium once: `npx playwright install chromium`.
 | `src/tools` | One folder for each tool, and the list of tools |
 | `src/storage` | The on-device database |
 | `src/backup` | Making, checking and restoring backups |
-| `build` | The service worker that makes the app work offline |
+| `build` | The service worker that makes the app work offline, and the extra files the PDF reader needs |
 
 [docs/architecture.md](docs/architecture.md) covers the rules that protect teachers' data and how to add a
 tool. [docs/backup-format.md](docs/backup-format.md) describes the backup file.
@@ -47,3 +47,6 @@ tool. [docs/backup-format.md](docs/backup-format.md) describes the backup file.
   [CC BY-NC-SA](https://creativecommons.org/licenses/by-nc-sa/4.0/).
 - Backup word list: adapted from the [EFF short wordlist](https://www.eff.org/dice),
   [CC BY 3.0 US](https://creativecommons.org/licenses/by/3.0/us/).
+- Maths symbols: outlines from [Andika](https://software.sil.org/andika/), © SIL Global,
+  [SIL Open Font License 1.1](https://openfontlicense.org).
+- PDF reading: [PDF.js](https://mozilla.github.io/pdf.js/), Apache License 2.0.
