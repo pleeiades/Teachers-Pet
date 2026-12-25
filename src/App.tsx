@@ -4,12 +4,20 @@ import { parseRoute, useHash, type Route } from './app/router.ts'
 import { Shell } from './app/Shell.tsx'
 import { BackupPage } from './backup/BackupPage.tsx'
 import { Home } from './home/Home.tsx'
+import { StudentPage } from './student/StudentPage.tsx'
 import { ItemPage } from './tools/ItemPage.tsx'
 import { ToolPage } from './tools/ToolPage.tsx'
 
 export function App() {
   const hash = useHash()
   const route = parseRoute(hash)
+  if (route.page === 'student') {
+    return (
+      <ErrorBoundary>
+        <StudentPage key={hash} tool={route.tool} id={route.id} />
+      </ErrorBoundary>
+    )
+  }
   return (
     <ErrorBoundary>
       <Shell route={route}>
@@ -21,7 +29,7 @@ export function App() {
   )
 }
 
-function CurrentPage({ route }: { route: Route }) {
+function CurrentPage({ route }: { route: Exclude<Route, { page: 'student' }> }) {
   switch (route.page) {
     case 'home':
       return <Home />

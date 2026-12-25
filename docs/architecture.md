@@ -5,13 +5,16 @@ Teacher's Pet is a static site. The server hands out the app's files and never r
 ## Rules that protect teachers' data
 
 1. **Saved work never leaves the device**, except in a backup, PDF or print the teacher makes. The lint
-   rules ban `fetch` and similar calls in `src`, and the Content Security Policy blocks other sites.
+   rules ban `fetch` and similar calls in `src`, and the Content Security Policy blocks other sites. The
+   one exception, `src/library/download.ts`, copies a public picture from the app's own address.
 2. **Anything typed can contain a child's name.** Don't send it to a service or put it in a page address.
 3. **Files from outside are hostile until checked.** This covers backups, images and worksheets.
 4. **Few dependencies.** Any package can read all saved work once it's in the app. Versions are locked
    and install scripts are off. Prefer a short piece of our own code to a package.
 5. **Keep the policy strict.** No inline scripts, `eval` or `unsafe-*`. React's `style` prop is fine.
-6. **Tests use made-up work.** Never commit real names or a real backup.
+6. **Never record what a child does.** Student pages don't save, count or send taps.
+7. **Only use voices stored on the device.** Others send the words to a company. `src/speech` checks this.
+8. **Tests use made-up work.** Never commit real names or a real backup.
 
 `security-headers.ts` is the one source for the headers. The local preview serves them, and hosting must too.
 
@@ -42,6 +45,18 @@ Each tool has a folder in `src/tools` with a `model.ts` that defines and checks 
 3. Add `Editor` and `create` to the tool's entry in `src/tools/registry.ts`.
 
 The home page, list, rename, copy, delete, undo and backup then work without more code.
+
+If students use the work on a device, add a `StudentView` too, and put `OpenStudentView` in the editor. The
+view fills the screen at the work's address plus `/tap`, and leaving it takes a press-and-hold.
+
+These are ready for any tool to use:
+
+| Need | Use |
+| --- | --- |
+| Find a picture, or take the teacher's own | `PicturePicker` in `src/library` |
+| Search from code, such as from a word list | `loadLibrary` and `searchPictures`, then `savePicture` |
+| Read words aloud | `useVoice` and `speak` in `src/speech/voice.ts` |
+| Make a PDF from drawn pages | `makePdf` in `src/print/pdf.ts` |
 
 Once the app is released, a model change must also raise `SCHEMA` in `src/backup/contents.ts` and convert
 older backups.

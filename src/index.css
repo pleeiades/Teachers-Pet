@@ -8,6 +8,9 @@
   /* The handwriting taught in Queensland schools. Only for names on trays. */
   --font-label: 'Edu QLD Beginner', 'Atkinson Hyperlegible Next Variable', cursive;
 
+  /* Words and numbers students read. */
+  --font-student: Arial, Helvetica, sans-serif;
+
   --color-ink: #17263a;
   --color-quiet: #4c5b6d;
   --color-line: #c3ced6;
@@ -92,9 +95,57 @@
     border-radius: 8px;
     background: var(--color-paper);
   }
+  .dialog {
+    width: min(44rem, 100vw);
+    max-width: 100vw;
+    max-height: 100dvh;
+    margin: auto;
+    padding: 1.25rem;
+    border-radius: 12px;
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  .dialog::backdrop {
+    background: rgb(23 38 58 / 55%);
+  }
+  /* Phones give it the whole screen, so the keyboard leaves room for pictures. */
+  @media (max-width: 47.99rem) {
+    .dialog-tall {
+      height: 100dvh;
+      margin: 0;
+      padding-top: calc(1rem + env(safe-area-inset-top));
+      padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+      border-radius: 0;
+    }
+  }
   .link {
     text-decoration: underline;
     text-underline-offset: 3px;
+  }
+
+  /* Board squares size their words from the square itself, so any grid stays readable.
+     --longest is the most letters in one word, so long words shrink before they break. */
+  .square-face {
+    container-type: size;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2%;
+    width: 100%;
+    height: 100%;
+  }
+  .square-word {
+    max-width: 100%;
+    font-family: var(--font-student);
+    font-size: clamp(0.55rem, min(15cqh, 15cqw, 155cqw / var(--longest)), 3rem);
+    font-weight: 700;
+    line-height: 1.1;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .square-word-alone {
+    font-size: clamp(0.55rem, min(24cqh, 18cqw, 155cqw / var(--longest)), 4rem);
   }
 
   /* A classroom tote tray, seen from the front, with the latest work standing in it. */

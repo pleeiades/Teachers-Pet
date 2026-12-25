@@ -1,29 +1,11 @@
-import AxeBuilder from '@axe-core/playwright'
-import { expect, test as base, type Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { pack } from '../src/backup/contents.ts'
 import { makeBackupKey, seal } from '../src/backup/format.ts'
 import { sampleContents } from '../tests/sample.ts'
+import { expectAccessible, test } from './watched.ts'
 
 const SECRET = 'maple rocket tidy lantern'
-
-/** Fails any test where the page logs an error, breaks the security policy or contacts another site. */
-const test = base.extend<{ watched: void }>({
-  watched: [
-    async ({ page, baseURL }, use) => {
-      const problems: string[] = []
-      page.on('console', (message) => message.type() === 'error' && problems.push(message.text()))
-      page.on('pageerror', (error) => problems.push(error.message))
-      page.on('request', (request) => {
-        const url = request.url()
-        if (!url.startsWith(baseURL!) && !/^(blob|data):/.test(url)) problems.push(`Contacted ${url}`)
-      })
-      await use()
-      expect(problems).toEqual([])
-    },
-    { auto: true },
-  ],
-})
 
 async function sampleFile() {
   const sealed = await seal(pack(await sampleContents()), await makeBackupKey(SECRET))
@@ -42,13 +24,6 @@ async function restoreSample(page: Page) {
   await expect(page.getByText('5 pieces of work to add')).toBeVisible()
   await page.getByRole('button', { name: 'Restore this backup' }).click()
   await expect(page.getByText('Restored 5 pieces of work.')).toBeVisible()
-}
-
-async function expectAccessible(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).analyze()
-  expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([])
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
-  expect(overflow, 'the page should not scroll sideways').toBeLessThanOrEqual(0)
 }
 
 test('a new teacher sees an empty home page', async ({ page }) => {

@@ -3,15 +3,16 @@
 A web app that helps primary school teachers make, adapt and track classroom materials. Everything a
 teacher makes stays in their own browser. There are no accounts, analytics or servers that hold their work.
 
-The home page, on-device storage, and encrypted backup and restore are built. The four tools (ALD boards,
-maths worksheets, progress graphs and Social Stories) are next.
+The home page, on-device storage, encrypted backup and ALD boards are built. Maths worksheets, progress
+graphs and Social Stories are next.
 
 ## Run it
 
-You need Node 22 or later.
+You need Node 22.18 or later.
 
 ```sh
 npm install
+npm run library    # copy ARASAAC's pictures, about 330 MB. Stop it any time and run it again to continue
 npm run dev        # work on it
 npm run build      # type check and build to dist/
 npm run preview    # serve the build with its real security headers
@@ -21,7 +22,7 @@ npm run preview    # serve the build with its real security headers
 
 ```sh
 npm run lint
-npm test           # storage and backup
+npm test           # storage, backup, picture search and printing
 npm run e2e        # the built app at computer, tablet and phone sizes
 ```
 
@@ -34,12 +35,16 @@ The browser tests need Chromium once: `npx playwright install chromium`.
 | `src/app` | Page frame, navigation, messages and updates |
 | `src/home` | The home page |
 | `src/tools` | One folder for each tool, and the list of tools |
+| `src/library` | The picture search and picker, for any tool |
+| `src/speech` | Reading words aloud |
+| `src/print` | Writing PDFs |
+| `src/student` | The full-screen page a student uses |
 | `src/storage` | The on-device database |
 | `src/backup` | Making, checking and restoring backups |
 | `build` | The service worker that makes the app work offline |
 
 [docs/architecture.md](docs/architecture.md) covers the rules that protect teachers' data and how to add a
-tool. [docs/backup-format.md](docs/backup-format.md) describes the backup file.
+tool. [docs/picture-library.md](docs/picture-library.md) covers the pictures. [docs/backup-format.md](docs/backup-format.md) describes the backup file.
 
 ## Credits
 

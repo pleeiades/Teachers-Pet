@@ -24,4 +24,10 @@ export default defineConfig([
       'no-restricted-properties': ['error', { object: 'navigator', property: 'sendBeacon' }],
     },
   },
+  {
+    // The one exception: copies a library picture from the app's own address,
+    // and sends nothing but the picture's number.
+    files: ['src/library/download.ts'],
+    rules: { 'no-restricted-globals': 'off' },
+  },
 ])

@@ -1,6 +1,9 @@
 import type { ComponentType } from 'react'
 import type { Item } from '../storage/types.ts'
+import { BoardEditor } from './boards/BoardEditor.tsx'
 import { BoardPreview } from './boards/BoardPreview.tsx'
+import { TapView } from './boards/TapView.tsx'
+import { createBoard } from './boards/grid.ts'
 import { GraphPreview } from './graphs/GraphPreview.tsx'
 import type { Kind } from './models.ts'
 import { StoryPreview } from './stories/StoryPreview.tsx'
@@ -21,6 +24,8 @@ export interface Tool<K extends Kind = Kind> {
   Preview: ComponentType<{ item: Item<K> }>
   /** Left out until the tool is built. */
   Editor?: ComponentType<{ item: Item<K> }>
+  /** What a student sees, full screen. Left out where students don't use the tool on a device. */
+  StudentView?: ComponentType<{ item: Item<K> }>
   /** Makes a new piece of work and returns its ID, or null if the teacher backs out. */
   create?: () => Promise<string | null>
 }
@@ -37,6 +42,9 @@ export const TOOLS: readonly Tool[] = [
     description: 'Picture boards to print, or to tap and hear.',
     colour: 'var(--color-kingfisher)',
     Preview: BoardPreview,
+    Editor: BoardEditor,
+    StudentView: TapView,
+    create: createBoard,
   }),
   define({
     kind: 'worksheet',
