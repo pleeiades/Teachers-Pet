@@ -1,0 +1,38 @@
+import Dexie, { type Table } from 'dexie'
+import type { Asset, Item, Student } from './types.ts'
+
+export interface Settings {
+  /** When the last backup's contents were read, not when the file was saved. */
+  lastBackupAt: number
+  /** Lets later backups use the same words. The words themselves are never stored. */
+  backupKey: { key: CryptoKey; salt: Uint8Array<ArrayBuffer> }
+}
+
+class TeachersPetDatabase extends Dexie {
+  items!: Table<Item, string>
+  students!: Table<Student, string>
+  assets!: Table<Asset, string>
+  settings!: Table<{ key: keyof Settings; value: unknown }, string>
+
+  constructor() {
+    super('teachers-pet')
+    // Never edit a released version. Add a new one below it.
+    this.version(1).stores({
+      items: 'id, kind, updatedAt, *assetIds',
+      students: 'id, name',
+      assets: 'id, touchedAt',
+      settings: 'key',
+    })
+  }
+}
+
+export const db = new TeachersPetDatabase()
+
+export async function getSetting<K extends keyof Settings>(key: K): Promise<Settings[K] | null> {
+  const row = await db.settings.get(key)
+  return (row?.value as Settings[K] | undefined) ?? null
+}
+
+export async function setSetting<K extends keyof Settings>(key: K, value: Settings[K]): Promise<void> {
+  await db.settings.put({ key, value })
+}

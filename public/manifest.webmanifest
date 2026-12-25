@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "Teacher's Pet",
+  "short_name": "Teacher's Pet",
+  "description": "Make, adapt and track classroom materials. Your work stays on your device.",
+  "lang": "en-AU",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#eaf0f3",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
