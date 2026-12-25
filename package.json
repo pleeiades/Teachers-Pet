@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.18"
   },
   "scripts": {
     "dev": "vite",
@@ -14,6 +14,9 @@
     "lint": "eslint .",
     "test": "vitest run",
     "e2e": "playwright test",
+    "library": "node scripts/library.ts pictures",
+    "library:approve": "node scripts/library.ts approve",
+    "library:index": "node scripts/library.ts index",
     "feedback-stack": "node deploy/feedback/build.ts"
   },
   "dependencies": {

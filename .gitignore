@@ -11,3 +11,5 @@ test-results
 playwright-report
 # Backups hold student information. Never commit one.
 *.tpbackup
+# ARASAAC pictures. See docs/picture-library.md.
+/library/

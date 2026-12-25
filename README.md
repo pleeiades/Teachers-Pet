@@ -1,18 +1,19 @@
 # Teacher's Pet
 
 A web app that helps primary school teachers make, adapt and track classroom materials. Everything a
-teacher makes stays in their own browser. There are no accounts, analytics or servers that hold their work. Teachers can choose to send feedback,
-which never includes saved work.
+teacher makes stays in their own browser. There are no accounts, analytics or servers that hold their work.
+Teachers can choose to send feedback, which never includes saved work.
 
-The home page, on-device storage, encrypted backup and restore, progress graphs and maths worksheets are
-built. ALD boards and Social Stories are next.
+The home page, on-device storage, encrypted backup and all four tools are built: ALD boards, maths
+worksheets, progress graphs and Social Stories.
 
 ## Run it
 
-You need Node 22 or later.
+You need Node 22.18 or later.
 
 ```sh
 npm install
+npm run library    # copy ARASAAC's pictures, about 220 MB. Stop it any time and run it again to continue
 npm run dev        # work on it
 npm run build      # type check and build to dist/
 npm run preview    # serve the build with its real security headers
@@ -22,7 +23,7 @@ npm run preview    # serve the build with its real security headers
 
 ```sh
 npm run lint
-npm test           # storage, backup and worksheets
+npm test           # everything that doesn't need a browser
 npm run e2e        # the built app at computer, tablet and phone sizes
 ```
 
@@ -35,6 +36,10 @@ The browser tests need Chromium once: `npx playwright install chromium`.
 | `src/app` | Page frame, navigation, messages and updates |
 | `src/home` | The home page |
 | `src/tools` | One folder for each tool, and the list of tools |
+| `src/library` | The picture search and picker, for any tool |
+| `src/speech` | Reading words aloud |
+| `src/print` | Writing PDFs |
+| `src/student` | The full-screen page a student uses |
 | `src/storage` | The on-device database |
 | `src/backup` | Making, checking and restoring backups |
 | `src/feedback` | The page for sending an idea or a problem |
@@ -42,7 +47,8 @@ The browser tests need Chromium once: `npx playwright install chromium`.
 | `deploy` | The AWS setup, and the scripts that publish to it |
 
 [docs/architecture.md](docs/architecture.md) covers the rules that protect teachers' data and how to add a
-tool. [docs/backup-format.md](docs/backup-format.md) describes the backup file.
+tool. [docs/picture-library.md](docs/picture-library.md) covers the pictures.
+[docs/backup-format.md](docs/backup-format.md) describes the backup file.
 [docs/deployment.md](docs/deployment.md) covers how a change is checked and published.
 
 ## Credits

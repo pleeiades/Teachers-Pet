@@ -7,15 +7,18 @@ The only thing it accepts is a feedback message a teacher types and sends.
 
 1. **Saved work never leaves the device**, except in a backup, PDF or print the teacher makes. The lint
    rules ban `fetch` and similar calls in `src`, and the Content Security Policy blocks other sites.
-   The one exception is `src/feedback/send.ts`, which sends only what's typed on the feedback page.
-   Don't add a second. See [feedback.md](feedback.md).
+   Two files are exceptions, and there should be no more:
+   - `src/feedback/send.ts` sends only what's typed on the feedback page. See [feedback.md](feedback.md).
+   - `src/library/download.ts` copies a public picture from the app's own address, and sends only its number.
 2. **Anything typed can contain a child's name.** Don't send it to a service or put it in a page address.
    Feedback is handled as if it does.
 3. **Files from outside are hostile until checked.** This covers backups, images and worksheets.
 4. **Few dependencies.** Any package can read all saved work once it's in the app. Versions are locked
    and install scripts are off. Prefer a short piece of our own code to a package.
 5. **Keep the policy strict.** No inline scripts, `eval` or `unsafe-*`. React's `style` prop is fine.
-6. **Tests use made-up work.** Never commit real names or a real backup.
+6. **Never record what a child does.** Student pages don't save, count or send taps.
+7. **Only use voices stored on the device.** Others send the words to a company. `src/speech` checks this.
+8. **Tests use made-up work.** Never commit real names or a real backup.
 
 `security-headers.ts` is the one source for the headers. The local preview serves them. So does AWS, through
 `deploy/site.yaml`, which has to be updated by hand. See [deployment.md](deployment.md).
@@ -56,6 +59,18 @@ Each tool has a folder in `src/tools` with a `model.ts` that defines and checks 
 A tool that needs its own list or extra screens can also set `Page` and `screens`. Progress graphs does both.
 
 The home page, list, rename, copy, delete, undo and backup then work without more code.
+
+If students use the work on a device, add a `StudentView` too, and put `OpenStudentView` in the editor. The
+view fills the screen at the work's address plus `/tap`, and leaving it takes a press-and-hold.
+
+These are ready for any tool to use:
+
+| Need | Use |
+| --- | --- |
+| Find a picture, or take the teacher's own | `PicturePicker` in `src/library` |
+| Search from code, such as from a word list | `loadLibrary` and `searchPictures`, then `savePicture` |
+| Read words aloud | `useVoice` and `speak` in `src/speech/voice.ts` |
+| Make a PDF from drawn pages | `makePdf` in `src/print/pdf.ts` |
 
 Once the app is released, a model change must also raise `SCHEMA` in `src/backup/contents.ts` and convert
 older backups.

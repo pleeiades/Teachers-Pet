@@ -6,6 +6,8 @@ export interface Settings {
   lastBackupAt: number
   /** Lets later backups use the same words. The words themselves are never stored. */
   backupKey: { key: CryptoKey; salt: Uint8Array<ArrayBuffer> }
+  /** How a student's full-screen view is left. The PIN only slows a child down. It protects nothing. */
+  studentView: { pin: string | null }
 }
 
 class TeachersPetDatabase extends Dexie {
