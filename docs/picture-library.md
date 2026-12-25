@@ -44,10 +44,32 @@ that it was right when approved. That still relies on ARASAAC's flags and on the
 
 Never edit the fingerprints by hand to get past a refusal.
 
+## Recorded words
+
+Boards say library words in Olivia, an Australian voice from Amazon Polly. There are about 16,000 short MP3s in
+`library/voice/olivia`, and they aren't in this repository either.
+
+- They cover every picture's names, plus the classroom words in `src/speech/moreWords.ts`. **Never add a word a
+  teacher typed**, because it could be a child's name.
+- Each file is named by a code made from its word, so the app can find it without a second list. The app looks
+  the word up on the device first. The web host sees which code is loaded, and could work out the public word.
+- Words said two ways, such as "tear", have two recordings. `src/speech/twoWays.ts` gives the pronunciations and
+  the pictures that go with each.
+
+To record new or changed words, on a computer signed in to AWS:
+
+```sh
+npm run voice:list
+node scripts/record-voice.mjs library/voice-list.json library/voice/olivia
+```
+
+Finished words are skipped. To change how a word sounds, delete its file first. Every word together cost about
+US$2.80 in December 2026.
+
 ## Hosting
 
-Serve `library/pictures` at `/library/pictures/` on the same address as the app. Use `image/png`, a long
-cache time, and a real 404 for a missing picture. `npm run dev` and `npm run preview` do this already.
+Serve `library/pictures` and `library/voice` at `/library/pictures/` and `/library/voice/` on the same address
+as the app. Use `image/png` and `audio/mpeg`, a long cache time, and a real 404 for a missing file. `npm run dev` and `npm run preview` do this already.
 
 ## Licence
 

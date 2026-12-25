@@ -3,6 +3,9 @@ import index from '../src/library/pictures.json'
 import { readIndex, searchPictures, wordsWithPictures, type PictureIndex } from '../src/library/search.ts'
 import { wrap } from '../src/print/draw.ts'
 import { makePdf, pdfName } from '../src/print/pdf.ts'
+import { MORE_WORDS } from '../src/speech/moreWords.ts'
+import { findRecording, recordedWords, recordingName, spokenAs, wayFor } from '../src/speech/recordings.ts'
+import { TWO_WAYS } from '../src/speech/twoWays.ts'
 import { chooseVoice } from '../src/speech/voice.ts'
 import { changeSquare, isBlank, newBoard, resizeBoard, swapSquares } from '../src/tools/boards/grid.ts'
 import { boardModel, type BoardData } from '../src/tools/boards/model.ts'
@@ -125,5 +128,41 @@ describe('the voice', () => {
   it('never uses one that sends words away', () => {
     expect(chooseVoice([voice('en-AU', false), voice('en-US')])!.lang).toBe('en-US')
     expect(chooseVoice([voice('en-AU', false), voice('es-ES')])).toBeNull()
+  })
+})
+
+describe('recorded words', () => {
+  const words = recordedWords(index as unknown as PictureIndex)
+
+  it('finds a word however it is typed, and leaves the rest to the device', async () => {
+    const rain = await recordingName('rain')
+    for (const typed of ['rain', ' Rain ', 'RAIN!']) expect(await findRecording(typed, null)).toBe(rain)
+    expect(await findRecording('I don’t know.', null)).toBe(await recordingName("i don't know"))
+    for (const typed of ['', '?', 'drizzlebop', 'my rain']) expect(await findRecording(typed, null)).toBeNull()
+  })
+
+  it('says "tear" to suit the picture', async () => {
+    const [rip, cry] = TWO_WAYS.tear!
+    expect(await findRecording('tear', 14252)).toBe(await recordingName('tear', cry))
+    expect(await findRecording('Tear', 2545)).toBe(await recordingName('tear', rip))
+    expect(await findRecording('tear', null)).toBe(await recordingName('tear', rip))
+  })
+
+  it('only ties a way of saying a word to a picture of that word', () => {
+    const names = new Map((index as unknown as PictureIndex).pictures.map(([id, joined]) => [id, joined.split('|').map(spokenAs)]))
+    for (const [word, ways] of Object.entries(TWO_WAYS)) {
+      expect(ways[0].id).not.toBe(ways[1].id)
+      for (const way of ways) {
+        for (const picture of way.pictures ?? []) {
+          expect(names.get(picture)).toContain(word)
+          expect(wayFor(ways, picture)).toBe(way)
+        }
+      }
+    }
+  })
+
+  it('covers common classroom words', () => {
+    expect(['finished', 'loud', "don't like", 'toilet', 'lunchbox', 'i'].filter((word) => !words.has(word))).toEqual([])
+    expect(MORE_WORDS.every((word) => words.has(spokenAs(word)))).toBe(true)
   })
 })

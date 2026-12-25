@@ -26,10 +26,11 @@ test('a teacher makes a board, and a student hears it without internet', async (
   await addSquare(page, 0, 'rain')
   await expectAccessible(page)
   await page.getByRole('button', { name: 'Next', exact: true }).click()
-  await page.getByLabel('Word', { exact: true }).fill('wind')
+  // Not a word anyone has recorded, so only the device can say it.
+  await page.getByLabel('Word', { exact: true }).fill('drizzlebop')
   await page.getByRole('button', { name: 'Hear it' }).click()
   await page.getByRole('button', { name: 'Done' }).click()
-  await expect(page.getByRole('button', { name: 'Row 1, column 2, wind' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Row 1, column 2, drizzlebop' })).toBeVisible()
   await expectAccessible(page)
 
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined))
@@ -61,9 +62,9 @@ test('a teacher makes a board, and a student hears it without internet', async (
     )
   const before = await saved()
   await rain.click()
-  await page.getByRole('button', { name: 'wind' }).click()
-  // The Australian voice stored on the device, not the online one.
-  expect(await spoken(page)).toEqual(['Aussie: rain', 'Aussie: wind'])
+  await page.getByRole('button', { name: 'drizzlebop' }).click()
+  // The recording, then the Australian voice stored on the device, not the online one.
+  expect(await spoken(page)).toEqual(['Recording', 'Aussie: drizzlebop'])
   expect(await saved()).toBe(before)
 
   // Back, a reload and a quick press all stay on the board.
@@ -121,6 +122,29 @@ test('a student stays on the board when a slow device loses the spare Back step'
   await page.keyboard.up('Enter')
   await page.goBack()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('ALD boards')
+})
+
+test('the picture decides how a word like tear is said, and the teacher can change it', async ({ page }) => {
+  await giveVoice(page)
+  await givePictures(page)
+  await newBoard(page)
+  await page.getByRole('button', { name: 'Row 1, column 1, empty' }).click()
+  await page.getByLabel('Word', { exact: true }).fill('tear')
+  const rip = page.getByRole('button', { name: 'tear the paper' })
+  const cry = page.getByRole('button', { name: 'a tear when you cry' })
+  await expect(rip).toHaveAttribute('aria-pressed', 'true')
+  await expectAccessible(page)
+
+  await page.getByRole('list', { name: 'Pictures' }).getByRole('button', { name: 'tear', exact: true }).click()
+  await expect(cry).toHaveAttribute('aria-pressed', 'true')
+  await expect(rip).toHaveAttribute('aria-pressed', 'false')
+  await rip.click()
+  await expect(rip).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: 'Hear it' }).click()
+  expect(await spoken(page)).toEqual(['Recording', 'Recording'])
+
+  await page.getByLabel('Word', { exact: true }).fill('rain')
+  await expect(rip).toHaveCount(0)
 })
 
 test('squares move, and changing the size never loses a word', async ({ page }) => {

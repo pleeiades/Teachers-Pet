@@ -17,6 +17,7 @@
     "library": "node scripts/library.ts pictures",
     "library:approve": "node scripts/library.ts approve",
     "library:index": "node scripts/library.ts index",
+    "voice:list": "node scripts/voice.ts",
     "feedback-stack": "node deploy/feedback/build.ts"
   },
   "dependencies": {

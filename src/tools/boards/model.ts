@@ -4,7 +4,7 @@ import type { Model } from '../model.ts'
 const cell = record({
   word: text(80),
   image: nullable(assetId),
-  /** A recorded library voice. Without one, the device's own voice reads the word. */
+  /** A recorded word. Without one, the device's own voice reads the word. */
   sound: nullable(assetId),
   /** ARASAAC's number for the picture, kept for credit. */
   arasaacId: nullable(whole(1, 10_000_000)),

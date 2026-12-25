@@ -11,6 +11,7 @@ import { OpenStudentView } from '../../student/OpenStudentView.tsx'
 import { toolFor } from '../registry.ts'
 import { MAX_SIDE, isBlank, resizeBoard, swapSquares } from './grid.ts'
 import { boardPdf } from './print.ts'
+import { useBoardRecordings } from './recordings.ts'
 import { SquareDialog } from './SquareDialog.tsx'
 import { SquareFace } from './SquareFace.tsx'
 
@@ -20,6 +21,7 @@ export function BoardEditor({ item }: { item: Item<'board'> }) {
   const [open, setOpen] = useState<number | null>(null)
   const [moving, setMoving] = useState<number | null>(null)
   const empty = board.cells.every(isBlank)
+  useBoardRecordings(item)
 
   const pressSquare = (at: number) => {
     if (moving === null) return setOpen(at)
@@ -48,7 +50,7 @@ export function BoardEditor({ item }: { item: Item<'board'> }) {
         <OpenStudentView tool={tool} id={item.id} disabled={empty} />
         <PrintButton item={item} disabled={empty} />
       </div>
-      <VoiceNote />
+      <VoiceNote needed={board.cells.some((square) => square.word.trim() && !square.sound)} />
 
       <p role="status" className="mt-6 flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2">
         {moving === null ? (
@@ -197,11 +199,13 @@ function PrintButton({ item, disabled }: { item: Item<'board'>; disabled: boolea
   )
 }
 
-function VoiceNote() {
-  if (useVoice() !== null) return null
+/** Only shown when a word has no recording, so the device's own voice is needed. */
+function VoiceNote({ needed }: { needed: boolean }) {
+  const voice = useVoice()
+  if (voice !== null || !needed) return null
   return (
     <p className="mt-4 max-w-prose border-l-4 border-alert pl-4">
-      <strong>This device has no English voice of its own,</strong> so squares won’t speak here. Look for
+      <strong>This device has no English voice of its own,</strong> so some squares won’t speak here. Look for
       “text to speech” in the device’s settings to add one, or open the board on another device.
     </p>
   )

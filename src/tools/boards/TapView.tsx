@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useRecordings } from '../../speech/useRecordings.ts'
 import { speak, stopSpeaking } from '../../speech/voice.ts'
 import type { Item } from '../../storage/types.ts'
 import { isBlank } from './grid.ts'
@@ -12,16 +13,19 @@ export function TapView({ item }: { item: Item<'board'> }) {
   const { rows, cols, cells } = item.data
   const [lit, setLit] = useState<number | null>(null)
   const turn = useRef(0)
+  const recordings = useRecordings(useMemo(() => cells.map((square) => square.sound), [cells]))
 
   useEffect(() => stopSpeaking, [])
 
   const tap = (at: number) => {
     const mine = ++turn.current
     setLit(at)
-    speak(cells[at]!.word, () => {
+    const { word, sound } = cells[at]!
+    const done = () => {
       // Stays lit long enough to see, even when there's no voice.
       setTimeout(() => turn.current === mine && setLit(null), 500)
-    })
+    }
+    speak(word, done, sound ? recordings.get(sound) : undefined)
   }
 
   return (
