@@ -8,15 +8,37 @@ const key = (page: Page, name: string) => page.getByRole('button', { name, exact
 const sheet = (page: Page, number = 1) => page.locator('.sheet', { has: page.getByAltText(`Worksheet page ${number}`) })
 const placed = (page: Page, symbol: string) => sheet(page).getByRole('button', { name: new RegExp(`^${symbol},`) })
 
-async function openWorksheet(page: Page, pages = ['7 + 5 =']) {
+async function openWorksheet(page: Page, pages = ['7 + 5 ='], setUp?: (dialog: Locator) => Promise<void>) {
   await page.goto('/#/worksheets')
   await page.getByRole('button', { name: 'New worksheet' }).click()
   await page.getByLabel('Choose a PDF or photo').setInputFiles(pdf('Adding_to_20.pdf', pages))
   await expect(page.getByAltText('Worksheet page 1')).toBeVisible()
+  if (setUp) await setUp(page.getByRole('dialog'))
+  await page.getByRole('button', { name: 'Start' }).click()
+}
+
+async function choose(page: Page, action: string) {
+  await key(page, 'More').click()
+  await key(page, action).click()
+}
+
+/** How many dark pixels something has, because a drawing can be in the page and still not be painted. */
+async function ink(page: Page, target: Locator) {
+  const picture = (await target.screenshot()).toString('base64')
+  return page.evaluate(async (base64) => {
+    const bytes = Uint8Array.from(atob(base64), (letter) => letter.charCodeAt(0))
+    const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/png' }))
+    // The edges are left out, so a key's border doesn't count.
+    const [width, height] = [Math.floor(bitmap.width * 0.6), Math.floor(bitmap.height * 0.6)]
+    const pen = new OffscreenCanvas(width, height).getContext('2d')!
+    pen.drawImage(bitmap, -bitmap.width * 0.2, -bitmap.height * 0.2)
+    const { data } = pen.getImageData(0, 0, width, height)
+    return data.filter((value, index) => index % 4 === 1 && value < 140).length
+  }, picture)
 }
 
 async function reopen(page: Page) {
-  await page.getByRole('link', { name: 'Back to Maths worksheets' }).click()
+  await page.getByRole('link', { name: 'Back to Fill-in worksheets' }).click()
   await page.getByRole('link', { name: 'Adding to 20' }).click()
 }
 
@@ -88,14 +110,68 @@ test('numbers can be tapped into place at a chosen size', async ({ page }) => {
   await tapAt(0.6, 0.4)
   await expect(sheet(page).locator('.mark')).toHaveCount(2)
   const heightOf = async (symbol: string) => (await placed(page, symbol).locator('svg').boundingBox())!.height
-  expect((await heightOf('×')) / (await heightOf('1'))).toBeCloseTo(12 / 8.5, 1)
+  expect((await heightOf('times')) / (await heightOf('1'))).toBeCloseTo(12 / 8.5, 1)
 
   await tapAt(0.4, 0.2)
   await key(page, 'Remove').click()
   await expect(placed(page, '1')).toHaveCount(0)
   await reopen(page)
-  await expect(placed(page, '×')).toHaveCount(1)
+  await expect(placed(page, 'times')).toHaveCount(1)
   await expect(key(page, 'L, large')).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('letters, words and ticks can be placed in a chosen font and colour', async ({ page, hasTouch }) => {
+  await openWorksheet(page, ['The cat sat.'], async (dialog) => {
+    // Each choice shows once it's saved, so these are clicked instead of checked.
+    for (const name of [/^Letters/, /^Words/, /^Ticks/, /^Maths/]) await dialog.getByRole('checkbox', { name }).click()
+    await dialog.getByLabel('Words, with a comma').fill('solid, liquid, evaporation')
+    await dialog.getByText('Comic').click()
+    await dialog.getByText('Green').click()
+    await expectAccessible(page)
+  })
+  const box = (await sheet(page).boundingBox())!
+  const tapAt = (x: number, y: number) => sheet(page).click({ position: { x: box.width * x, y: box.height * y } })
+
+  await expect(key(page, 'Maths')).toHaveCount(0)
+  for (const letter of ['a', 'm', 'w']) expect(await ink(page, key(page, letter)), letter).toBeGreaterThan(15)
+  await key(page, 'c').click()
+  await tapAt(0.2, 0.2)
+  await key(page, 'Capitals').click()
+  await key(page, 'capital C').click()
+  await tapAt(0.3, 0.2)
+  await expectAccessible(page)
+
+  await key(page, 'Words').click()
+  await drag(page, hasTouch, await pointOn(key(page, 'evaporation'), 0.5, 0.5), await pointOn(sheet(page), 0.5, 0.4))
+  await expect(placed(page, 'evaporation')).toHaveCount(1)
+  const word = placed(page, 'evaporation')
+  await expect(word).toHaveCSS('color', 'rgb(28, 107, 52)')
+  expect(await ink(page, word)).toBeGreaterThan(50)
+  // A word can be picked up from either end.
+  const { width } = (await word.boundingBox())!
+  expect(width).toBeGreaterThan(80)
+  const end = await pointOn(word, 0.92, 0.5)
+  await page.mouse.click(end.x, end.y)
+  await expect(word).toHaveAttribute('aria-pressed', 'true')
+
+  await key(page, 'Ticks').click()
+  await key(page, 'circle').click()
+  await tapAt(0.2, 0.3)
+  await expect(placed(page, 'circle')).toHaveCount(1)
+
+  await choose(page, 'Keypads, font and colour')
+  await page.getByRole('dialog').getByText('Red').click()
+  await key(page, 'Done').click()
+  await expect(word).toHaveCSS('color', 'rgb(179, 38, 30)')
+
+  await reopen(page)
+  await expect(sheet(page).locator('.mark')).toHaveCount(4)
+  await expect(placed(page, 'c')).toHaveCSS('color', 'rgb(179, 38, 30)')
+  // Answers can spell a name, so they stay off the home page and out of the tab.
+  await expect(page).toHaveTitle('Worksheet | Teacher’s Pet')
+  await page.goto('/#/')
+  await expect(page.getByRole('main').getByRole('link', { name: 'Fill-in worksheets 1 worksheet' })).toBeVisible()
+  await expect(page.getByRole('link', { name: /Adding to 20/ })).toHaveCount(0)
 })
 
 test('the keyboard can place, move and remove numbers', async ({ page }) => {
@@ -167,12 +243,12 @@ test('a photo can be used and turned, and its numbers turn with it', async ({ pa
     .getByLabel('Choose a PDF or photo')
     .setInputFiles({ name: 'IMG_0001.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(photo, 'base64') })
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Worksheet, /)
+  await key(page, 'Start').click()
   const box = (await sheet(page).boundingBox())!
   expect(box.width).toBeGreaterThan(box.height)
   await key(page, '3').click()
   await sheet(page).click({ position: { x: box.width * 0.25, y: box.height * 0.3 } })
-  await key(page, 'More').click()
-  await page.getByRole('button', { name: 'Turn this page' }).click()
+  await choose(page, 'Turn this page')
   await expect.poll(async () => shareOf(placed(page, '3'))).toEqual({ x: 70, y: 25 })
   const turned = (await sheet(page).boundingBox())!
   expect(turned.height).toBeGreaterThan(turned.width)
@@ -189,9 +265,9 @@ test('a file that can’t be used is explained', async ({ page }) => {
   await expectAccessible(page)
 
   // Starting again returns to the same empty worksheet instead of adding another.
-  await page.getByRole('link', { name: 'Back to Maths worksheets' }).click()
+  await page.getByRole('link', { name: 'Back to Fill-in worksheets' }).click()
   await page.getByRole('button', { name: 'New worksheet' }).click()
-  await page.getByRole('link', { name: 'Back to Maths worksheets' }).click()
+  await page.getByRole('link', { name: 'Back to Fill-in worksheets' }).click()
   await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(1)
 })
 

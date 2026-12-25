@@ -5,7 +5,7 @@ teacher makes stays in their own browser. There are no accounts, analytics or se
 Teachers can choose to send feedback, which never includes saved work.
 
 The home page, on-device storage, encrypted backup and all five tools are built: the topic builder,
-ALD boards, maths worksheets, progress graphs and Social Stories.
+ALD boards, fill-in worksheets, progress graphs and Social Stories.
 There’s also a noise meter to show on the whiteboard.
 
 ## Run it
@@ -37,7 +37,7 @@ The browser tests need Chromium once: `npx playwright install chromium`.
 | `src/app` | Page frame, navigation, messages and updates |
 | `src/home` | The home page |
 | `src/tools` | One folder for each tool, and the list of tools |
-| `src/whiteboard` | Screens for the whole class to watch, such as the noise meter |
+| `src/whiteboard` | Screens for the whole class to watch, such as the visual timer and noise meter |
 | `src/library` | The picture search and picker, for any tool |
 | `src/speech` | Reading words aloud |
 | `src/print` | Drawing pages and writing PDFs |
@@ -59,6 +59,7 @@ tool. [docs/picture-library.md](docs/picture-library.md) covers the pictures.
   [CC BY-NC-SA](https://creativecommons.org/licenses/by-nc-sa/4.0/).
 - Backup word list: adapted from the [EFF short wordlist](https://www.eff.org/dice),
   [CC BY 3.0 US](https://creativecommons.org/licenses/by/3.0/us/).
-- Maths symbols: outlines from [Andika](https://software.sil.org/andika/), © SIL Global,
-  [SIL Open Font License 1.1](https://openfontlicense.org).
+- Worksheet fonts: [Andika](https://software.sil.org/andika/), © SIL Global,
+  [Comic Neue](http://comicneue.com), © The Comic Neue Project Authors, and Arimo, © The Arimo Project Authors,
+  all under the [SIL Open Font License 1.1](https://openfontlicense.org).
 - PDF reading: [PDF.js](https://mozilla.github.io/pdf.js/), Apache License 2.0.

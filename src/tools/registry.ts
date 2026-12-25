@@ -76,10 +76,10 @@ export const TOOLS: readonly Tool[] = [
   define({
     kind: 'worksheet',
     path: 'worksheets',
-    name: 'Maths worksheets',
-    shortName: 'Maths',
+    name: 'Fill-in worksheets',
+    shortName: 'Fill-in',
     noun: 'worksheet',
-    description: 'Place numbers and symbols on any worksheet, without a pencil.',
+    description: 'Open a PDF or photo, then place numbers, letters, words or ticks on it without a pencil.',
     colour: 'var(--color-tangerine)',
     Preview: WorksheetPreview,
     Editor: WorksheetEditor,

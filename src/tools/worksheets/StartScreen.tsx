@@ -3,20 +3,23 @@ import { PageTitle } from '../../app/Page.tsx'
 import type { Item } from '../../storage/types.ts'
 import { ACCEPT, useImport } from './useImport.ts'
 
-export function StartScreen({ item }: { item: Item<'worksheet'> }) {
+export function StartScreen({ item, onOpened }: { item: Item<'worksheet'>; onOpened: () => void }) {
   const { add, progress, problem } = useImport(item)
+  const open = async (files: File[]) => {
+    if (await add(files)) onOpened()
+  }
   const [over, setOver] = useState(false)
 
   return (
     <div className="mx-auto max-w-2xl">
       <a href="#/worksheets" className="link inline-flex min-h-11 items-center">
-        Back to Maths worksheets
+        Back to Fill-in worksheets
       </a>
       <PageTitle tab="New worksheet | Teacher’s Pet" className="mt-2">
         Choose a worksheet
       </PageTitle>
       <p className="mt-3">
-        It becomes the background. You or a student can then place numbers and symbols on top of it.
+        It becomes the background. You or a student can then place numbers, letters, words or ticks on top of it.
       </p>
 
       <div
@@ -29,7 +32,7 @@ export function StartScreen({ item }: { item: Item<'worksheet'> }) {
         onDrop={(event) => {
           event.preventDefault()
           setOver(false)
-          void add([...event.dataTransfer.files])
+          void open([...event.dataTransfer.files])
         }}
       >
         <label className={`button button-main file-button ${progress ? 'opacity-60' : ''}`}>
@@ -43,7 +46,7 @@ export function StartScreen({ item }: { item: Item<'worksheet'> }) {
             onChange={(event) => {
               const files = [...(event.target.files ?? [])]
               event.target.value = ''
-              void add(files)
+              void open(files)
             }}
           />
         </label>
