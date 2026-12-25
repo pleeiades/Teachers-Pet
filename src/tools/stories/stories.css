@@ -1,0 +1,253 @@
+/* Tailwind's theme colours and spacing, without its styles a second time. */
+@reference '../../index.css';
+
+/* What students read. Atkinson Hyperlegible isn't used, because its zero has a slash. */
+[data-lettering] {
+  --story-font: Arial, Helvetica, sans-serif;
+}
+[data-lettering='handwriting'] {
+  --story-font: 'Edu QLD Beginner', Arial, sans-serif;
+}
+
+/* Editing */
+.story-photo-button {
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+.story-photo-button:has(:focus-visible),
+.story-choice:has(:focus-visible) {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 3px;
+}
+.story-photo-space {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: 11rem;
+  border: 2px dashed var(--color-quiet);
+  border-radius: 8px;
+  font-weight: 650;
+}
+.story-photo-space:hover {
+  background: var(--color-room);
+}
+.story-choice {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0.25rem 0.5rem;
+  border: 2px solid var(--color-line);
+  border-radius: 8px;
+  background: var(--color-paper);
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+}
+.story-choice:has(:checked) {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: white;
+  font-weight: 650;
+}
+
+/* Screens that cover the app */
+.story-full-screen {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+  border: 0;
+  background: var(--color-room);
+  color: var(--color-ink);
+}
+body:has(.story-full-screen[open]) {
+  overflow: hidden;
+}
+
+/* Reading */
+.story-reader {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  height: 100%;
+  padding: 1rem;
+  background: var(--color-paper);
+}
+.story-reader-page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  min-height: 0;
+}
+.story-reader-photo {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+.story-words {
+  max-width: 32em;
+  max-height: 60%;
+  overflow-y: auto;
+  font-family: var(--story-font);
+  font-size: clamp(1.6rem, 1.1rem + 2.2vw, 2.8rem);
+  line-height: 1.4;
+  text-align: center;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.story-words[data-long='true'] {
+  font-size: clamp(1.25rem, 1rem + 1vw, 1.8rem);
+}
+/* A phone on its side has no height to spare, so the words go beside the photo. */
+@media (orientation: landscape) and (max-height: 540px) {
+  .story-reader {
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+  }
+  .story-reader-page {
+    flex-direction: row;
+  }
+  .story-reader-photo {
+    height: 100%;
+  }
+  .story-words {
+    flex: 1;
+    max-height: 100%;
+  }
+}
+
+/* Choosing how to print */
+.story-print-screen {
+  display: grid;
+  gap: 2rem;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+.story-preview {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
+  gap: 1rem;
+  align-content: start;
+}
+.story-preview .story-sheet-frame {
+  padding: 6%;
+  border: 1px solid var(--color-line);
+  background: white;
+}
+@media (min-width: 800px) {
+  .story-print-screen {
+    grid-template-columns: 21rem 1fr;
+    height: 100%;
+    padding: 0 2rem;
+  }
+  .story-print-screen > * {
+    min-height: 0;
+    padding: 2rem 4px;
+    overflow-y: auto;
+  }
+}
+
+/* A sheet of A4, inside its margins. `sheets.ts` holds the same measurements. */
+.story-sheet-frame {
+  container-type: inline-size;
+}
+.story-sheet {
+  --pt: calc(100cqw / 527.244); /* 186 mm in points */
+  position: relative;
+  display: grid;
+  aspect-ratio: 186 / 255;
+  color: black;
+}
+.story-sheet[data-per-sheet='two'] {
+  grid-template-rows: 1fr 1fr;
+}
+.story-sheet[data-per-sheet='four'] {
+  grid-template: 1fr 1fr / 1fr 1fr;
+}
+.story-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(14 * var(--pt));
+  min-width: 0;
+  min-height: 0;
+  padding: calc(12 * var(--pt)) calc(16 * var(--pt)) calc(24 * var(--pt));
+  overflow: hidden;
+}
+/* Lines to cut along. */
+.story-sheet[data-per-sheet='two'] .story-slot:nth-child(2),
+.story-sheet[data-per-sheet='four'] .story-slot:nth-child(n + 3) {
+  border-top: 1px dashed #999;
+}
+.story-sheet[data-per-sheet='four'] .story-slot:nth-child(even) {
+  border-left: 1px dashed #999;
+}
+.story-slot-photo {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+}
+.story-slot p {
+  max-width: 100%;
+  font-family: var(--story-font);
+  line-height: 1.4;
+  text-align: center;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.story-slot-number {
+  position: absolute;
+  right: calc(8 * var(--pt));
+  bottom: calc(4 * var(--pt));
+  color: #555;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: calc(10 * var(--pt));
+}
+.story-credit {
+  position: absolute;
+  inset: auto 0 calc(-9 * var(--pt));
+  color: #555;
+  font-size: calc(7 * var(--pt));
+  text-align: center;
+}
+
+.story-print {
+  display: none;
+}
+@page story {
+  size: A4 portrait;
+  margin: 12mm;
+}
+@media print {
+  body:has(> .story-print) > :not(.story-print) {
+    display: none;
+  }
+  .story-print {
+    display: block;
+    page: story;
+  }
+  .story-print .story-sheet-frame {
+    width: 186mm;
+    break-inside: avoid;
+  }
+  .story-print .story-sheet-frame:not(:last-child) {
+    break-after: page;
+  }
+  html:has(.story-print) {
+    background: white;
+  }
+}
