@@ -143,3 +143,41 @@ test('the server sends the security policy', async ({ request }) => {
   expect(policy).toContain("connect-src 'self'")
   expect(policy).not.toContain('unsafe')
 })
+
+test('a teacher can send feedback, and only what they typed is sent', async ({ page }) => {
+  await restoreSample(page)
+  const sent: unknown[] = []
+  let status = 202
+  await page.route('/api/feedback', (route) => {
+    sent.push(route.request().postDataJSON())
+    // Browsers log a failed request as an error, so a failure is an unexpected success here.
+    return route.fulfill({ status })
+  })
+  await page.getByRole('link', { name: 'Send an idea or a problem' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Send an idea or a problem')
+  await expectAccessible(page)
+
+  const box = page.getByLabel('Your message')
+  const send = page.getByRole('button', { name: 'Send', exact: true })
+  await send.click()
+  await expect(page.getByRole('alert')).toContainText('Write a message first')
+
+  await box.fill('Sample Student needs bigger symbols')
+  await send.click()
+  await expect(page.getByRole('alert')).toContainText('This may name a student: Sample Student')
+  await expectAccessible(page)
+  expect(sent).toEqual([])
+
+  await box.fill('A student needs bigger symbols')
+  await page.getByLabel('Which part is it about?').selectOption('ALD boards')
+  status = 200
+  await send.click()
+  await expect(page.getByRole('alert')).toContainText('couldn’t be sent')
+  await expect(box).toHaveValue('A student needs bigger symbols')
+
+  status = 202
+  await send.click()
+  await expect(page.getByRole('heading', { name: 'Thank you, it’s been sent' })).toBeVisible()
+  await expectAccessible(page)
+  expect(sent.at(-1)).toEqual({ type: 'idea', about: 'board', text: 'A student needs bigger symbols' })
+})

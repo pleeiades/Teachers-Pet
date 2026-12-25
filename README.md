@@ -1,7 +1,8 @@
 # Teacher's Pet
 
 A web app that helps primary school teachers make, adapt and track classroom materials. Everything a
-teacher makes stays in their own browser. There are no accounts, analytics or servers that hold their work.
+teacher makes stays in their own browser. There are no accounts, analytics or servers that hold their work. Teachers can choose to send feedback,
+which never includes saved work.
 
 The home page, on-device storage, and encrypted backup and restore are built. So are progress graphs
 and Social Stories. ALD boards and maths worksheets are next.
@@ -36,6 +37,7 @@ The browser tests need Chromium once: `npx playwright install chromium`.
 | `src/tools` | One folder for each tool, and the list of tools |
 | `src/storage` | The on-device database |
 | `src/backup` | Making, checking and restoring backups |
+| `src/feedback` | The page for sending an idea or a problem |
 | `build` | The service worker that makes the app work offline |
 | `deploy` | The AWS setup, and the scripts that publish to it |
 
