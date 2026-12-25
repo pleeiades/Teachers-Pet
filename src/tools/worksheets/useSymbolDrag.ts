@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from 'react'
-import type { Mark, MathsSymbol } from './model.ts'
+import type { Mark } from './model.ts'
 
 /** Moving less than this is a tap, because fingers wobble. */
 const TAP_DISTANCE = 8
 
 export interface Dragging {
-  symbol: MathsSymbol
+  symbol: string
   /** The symbol being moved, or null for a new one from the keypad. */
   mark: Mark | null
   /** Height on the screen, in pixels. */

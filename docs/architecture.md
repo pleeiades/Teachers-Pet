@@ -40,9 +40,9 @@ The database is IndexedDB, through Dexie, in `src/storage/db.ts`.
 - Never edit a released database version. Add a new one.
 
 **Student records are SENSITIVE** under Queensland's information classification framework. That means the
-`students` table, every progress graph and Social Story, and anything linked to a student. `src/storage/sensitivity.ts` decides,
-and any future sync must refuse them. They also stay off the home page and out of tab titles, because a class
-can see the screen and browser history can sync.
+`students` table, every progress graph and Social Story, any worksheet with answers on it, and anything linked
+to a student. `src/storage/sensitivity.ts` decides, and any future sync must refuse them. They also stay off
+the home page and out of tab titles, because a class can see the screen and browser history can sync.
 
 A student's name is deleted with the last piece of work linked to them. Undo brings back both.
 
@@ -91,17 +91,22 @@ An editor can fill the screen: give its outer element the `full-screen` class, a
   is which. The four levels are a proposal that teachers haven't checked yet.
 - Words are mixed up the same way every time, so a reprint matches the first print.
 
-## Maths worksheets
+## Fill-in worksheets
 
 - **The teacher's file is never stored.** Each page of a PDF or photo is redrawn as a flat JPEG, which drops
   links, scripts, form fields and hidden text.
 - **pdf.js runs without WebAssembly**, because that would need a weaker Content Security Policy.
   `build/pdf-reader-files.ts` ships its typefaces and slower JavaScript decoders. `deploy/check-site.ts`
   fails if hosting doesn't serve `.mjs` files as JavaScript.
-- **Symbols are outlines, not text**, in `glyphs.ts`. The screen, print and PDF all draw the same shapes.
+- **Each worksheet has a look**: its keypads, words, font and colour. Worksheets made before there was a choice are
+  saved without one, and `FIRST_LOOK` stands in for it. To add a keypad, start with `KEYPADS` in `model.ts`.
+- **A size is the height of a digit in every font.** `Glyph.tsx` draws for the screen and print, and `drawMark` in
+  `look.ts` for the PDF. Change them together.
+- **Answers are a student record**, because letters can spell a name. A worksheet leaves the home page once it has
+  any, and its title never goes in the browser tab.
 - **Undo lasts until the worksheet is closed.** Only where symbols ended up is saved, never when a
   student placed them.
-- **PDFs are written by `writePdf.ts`** and leave out the title, because it can contain a student's name.
+- **PDFs leave out the title** except as the file's name, because it can contain a student's name.
 
 ## Progress graphs
 

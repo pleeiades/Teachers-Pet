@@ -8,9 +8,10 @@ import type { Item } from './types.ts'
  *
  * Every kind has to be listed, so a new tool can't skip the question.
  */
-const HOLDS_STUDENT_RECORDS: Record<Kind, boolean> = {
+const HOLDS_STUDENT_RECORDS: Record<Kind, boolean | 'once filled in'> = {
   board: false,
-  worksheet: false,
+  // A blank worksheet is teaching material. Answers are a student's work, and letters can spell a name.
+  worksheet: 'once filled in',
   graph: true,
   // Can name or show a child, and having one often implies a disability.
   story: true,
@@ -18,6 +19,10 @@ const HOLDS_STUDENT_RECORDS: Record<Kind, boolean> = {
 }
 
 /** Anything linked to a student counts, whichever tool made it. */
-export function isStudentRecord(item: Pick<Item, 'kind' | 'studentId'>): boolean {
-  return HOLDS_STUDENT_RECORDS[item.kind] || item.studentId !== null
+export function isStudentRecord(item: Pick<Item, 'kind' | 'studentId'> & Partial<Pick<Item, 'data'>>): boolean {
+  if (item.studentId !== null) return true
+  const holds = HOLDS_STUDENT_RECORDS[item.kind]
+  if (holds !== 'once filled in') return holds
+  // Without its contents there's no telling, so it counts.
+  return !item.data || !('marks' in item.data) || item.data.marks.length > 0
 }

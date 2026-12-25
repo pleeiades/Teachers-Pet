@@ -4,12 +4,14 @@ import { deliverFile, usesShareSheet } from '../../backup/deliver.ts'
 import { changeItem } from '../../storage/items.ts'
 import type { Item } from '../../storage/types.ts'
 import { turnMark } from './edits.ts'
-import { makePdf } from './exportPdf.ts'
+import { worksheetPdf } from './exportPdf.ts'
 import { Glyph } from './Glyph.tsx'
-import { Keypad, nameOf } from './Keypad.tsx'
-import { MAX_MARKS, MAX_PAGES, type Mark, type MathsSymbol, type WorksheetPage } from './model.ts'
+import { Keypad } from './Keypad.tsx'
+import { COLOURS, FIRST_LOOK, nameOf } from './look.ts'
+import { MAX_MARKS, MAX_PAGES, type Look, type Mark, type WorksheetPage } from './model.ts'
 import { turnPage } from './pageImage.ts'
 import { PrintPages } from './PrintPages.tsx'
+import { SetUp } from './SetUp.tsx'
 import { Sheet } from './Sheet.tsx'
 import { TopBar } from './TopBar.tsx'
 import { ACCEPT, useImport } from './useImport.ts'
@@ -20,8 +22,9 @@ import { ViewBar } from './ViewBar.tsx'
 const onPage = (value: number) => Math.min(1, Math.max(0, value))
 
 /** The page with its keypad. It fills the screen, so a student has nothing else to press by accident. */
-export function FillIn({ item }: { item: Item<'worksheet'> }) {
-  const { pages } = item.data
+export function FillIn({ item, starting }: { item: Item<'worksheet'>; starting: boolean }) {
+  const { pages, look = FIRST_LOOK } = item.data
+  const [settingUp, setSettingUp] = useState<'start' | 'change' | null>(starting ? 'start' : null)
   const { marks, commit, undo, redo, forgetEdits } = useWorksheet(item)
   const [wantedPage, setWantedPage] = useState(0)
   // New pages take a moment to arrive from storage.
@@ -30,8 +33,8 @@ export function FillIn({ item }: { item: Item<'worksheet'> }) {
   const [size, setSize] = useState(item.data.symbolSize)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [focusOn, setFocusOn] = useState<string | null>(null)
-  const [picked, setPicked] = useState<MathsSymbol | null>(null)
-  const [printing, setPrinting] = useState<{ pages: WorksheetPage[]; marks: Mark[]; run: number } | null>(null)
+  const [picked, setPicked] = useState<string | null>(null)
+  const [printing, setPrinting] = useState<{ pages: WorksheetPage[]; marks: Mark[]; look: Look; run: number } | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const [readyPdf, setReadyPdf] = useState<File | null>(null)
   const adding = useImport(item)
@@ -44,7 +47,7 @@ export function FillIn({ item }: { item: Item<'worksheet'> }) {
   const page = pages[pageIndex]!
   const selected = marks.find((mark) => mark.id === selectedId) ?? null
 
-  const place = (symbol: MathsSymbol, x: number, y: number) => {
+  const place = (symbol: string, x: number, y: number) => {
     if (marks.length >= MAX_MARKS) {
       showToast('This worksheet is full. Make another one for the rest.')
       return null
@@ -74,7 +77,7 @@ export function FillIn({ item }: { item: Item<'worksheet'> }) {
     }
   })
 
-  const pressKey = (symbol: MathsSymbol, withKeyboard: boolean) => {
+  const pressKey = (symbol: string, withKeyboard: boolean) => {
     if (wasDrag() && !withKeyboard) return
     setSelectedId(null)
     if (!withKeyboard) return setPicked(symbol === picked ? null : symbol)
@@ -118,7 +121,7 @@ export function FillIn({ item }: { item: Item<'worksheet'> }) {
 
   const savePdf = async () => {
     setBusy('Making the PDF.')
-    const file = await attempt(() => makePdf(item.title, pages, marks), 'The PDF couldn’t be made.')
+    const file = await attempt(() => worksheetPdf(item.title, pages, marks, look), 'The PDF couldn’t be made.')
     setBusy(null)
     if (!file) return
     // Share sheets only open straight after a press, and making the file takes too long for that.
@@ -130,7 +133,7 @@ export function FillIn({ item }: { item: Item<'worksheet'> }) {
     ? `Tap the page where ${nameOf(picked)} goes.`
     : selected
       ? 'Drag it to move it, or press the bin.'
-      : 'Drag a symbol onto the page, or tap it and then tap the page.'
+      : 'Drag one onto the page, or tap it and then tap the page.'
   const message = busy ?? adding.progress
 
   return (
@@ -139,13 +142,14 @@ export function FillIn({ item }: { item: Item<'worksheet'> }) {
         title={item.title}
         undo={undo}
         redo={redo}
-        onPrint={() => setPrinting({ pages, marks, run: Date.now() })}
+        onPrint={() => setPrinting({ pages, marks, look, run: Date.now() })}
         menu={[
+          { label: 'Keypads, font and colour', run: () => setSettingUp('change') },
           { label: 'Save as PDF', run: () => void savePdf(), disabled: busy !== null },
           { label: 'Add pages', run: () => filePicker.current?.click(), disabled: message !== null || pages.length >= MAX_PAGES },
           { label: 'Turn this page', run: () => void turn(), disabled: busy !== null },
           {
-            label: 'Clear all numbers and symbols',
+            label: 'Clear everything on the pages',
             run: () => commit({ before: marks, after: [] }),
             disabled: marks.length === 0,
           },
@@ -191,6 +195,7 @@ export function FillIn({ item }: { item: Item<'worksheet'> }) {
               page={page}
               number={pageIndex + 1}
               marks={marks.filter((mark) => mark.page === pageIndex)}
+              look={look}
               selected={selectedId}
               lifted={dragging?.mark?.id ?? null}
               focusOn={focusOn}
@@ -212,6 +217,7 @@ export function FillIn({ item }: { item: Item<'worksheet'> }) {
         </div>
         <Keypad
           ref={keypad}
+          look={look}
           picked={picked}
           size={selected?.size ?? size}
           hint={hint}
@@ -224,15 +230,19 @@ export function FillIn({ item }: { item: Item<'worksheet'> }) {
         />
       </div>
       {dragging && (
-        <div ref={ghostRef} className="ghost" style={{ '--size': `${dragging.height}px` }}>
-          <Glyph symbol={dragging.symbol} />
+        <div ref={ghostRef} className="ghost" style={{ '--size': `${dragging.height}px`, color: COLOURS[look.colour].value }}>
+          <Glyph symbol={dragging.symbol} font={look.font} />
         </div>
+      )}
+      {settingUp && (
+        <SetUp id={item.id} look={look} starting={settingUp === 'start'} onClose={() => setSettingUp(null)} />
       )}
       {printing && (
         <PrintPages
           key={printing.run}
           pages={printing.pages}
           marks={printing.marks}
+          look={printing.look}
           onReady={() => print()}
           onFail={() => showToast('The pages couldn’t be made ready to print.')}
         />

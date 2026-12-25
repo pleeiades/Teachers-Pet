@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
+import { isStudentRecord } from '../src/storage/sensitivity.ts'
 import { applyEdit, remember, reverse, turnMark, type Edit } from '../src/tools/worksheets/edits.ts'
-import { fileName } from '../src/tools/worksheets/exportPdf.ts'
-import { GLYPHS } from '../src/tools/worksheets/glyphs.ts'
 import { fileKind, titleFrom } from '../src/tools/worksheets/importFiles.ts'
-import { SYMBOLS, type Mark } from '../src/tools/worksheets/model.ts'
+import { FIRST_LOOK } from '../src/tools/worksheets/look.ts'
+import { worksheetModel, type Mark } from '../src/tools/worksheets/model.ts'
 import { placeOnA4 } from '../src/tools/worksheets/paper.ts'
-import { writePdf } from '../src/tools/worksheets/writePdf.ts'
+import { readWords } from '../src/tools/worksheets/words.ts'
 
 const mark = (id: string, change: Partial<Mark> = {}): Mark => ({
   id,
@@ -76,25 +76,33 @@ describe('printing', () => {
     expect(photo.y).toBeCloseTo(6)
     expect(photo.width / photo.height).toBeCloseTo(4 / 3)
   })
+})
 
-  it('writes a PDF whose index points at every object', async () => {
-    const page = { image: '', width: 1556, height: 2200 }
-    const jpeg = new Uint8Array([0xff, 0xd8, 0xff])
-    const pdf = writePdf([{ page, marks: [mark('a')], jpeg }, { page, marks: [], jpeg }])
-    const text = Buffer.from(await pdf.arrayBuffer()).toString('latin1')
-    const table = Number(/startxref\n(\d+)/.exec(text)![1])
-    expect(text.slice(table, table + 4)).toBe('xref')
-    const offsets = [...text.slice(table).matchAll(/(\d{10}) 00000 n/g)].map((m) => Number(m[1]))
-    expect(offsets).toHaveLength(8)
-    offsets.forEach((offset, i) => expect(text.slice(offset)).toMatch(new RegExp(`^${i + 1} 0 obj`)))
+describe('what is saved', () => {
+  const id = '00000000-0000-4000-8000-000000000001'
+  const page = { image: 'a'.repeat(64), width: 210, height: 297 }
+  const older = { pages: [page], symbolSize: 0.05, marks: [mark(id)] }
+
+  it('accepts worksheets made before there was a choice of look', () => {
+    expect(worksheetModel.check(older, 'data')).toEqual(older)
   })
 
-  it('has an outline for every symbol, in the form the PDF writer reads', () => {
-    for (const symbol of SYMBOLS) expect(GLYPHS[symbol]).toMatch(/^(M[-\d ]+([LC][-\d ]+)+Z)+$/)
+  it('accepts a look, and refuses one with nothing to place', () => {
+    const chosen = { ...older, marks: [mark(id, { symbol: 'evaporate' })], look: { ...FIRST_LOOK, words: ['evaporate'] } }
+    expect(worksheetModel.check(chosen, 'data')).toEqual(chosen)
+    expect(() => worksheetModel.check({ ...older, look: { ...FIRST_LOOK, keypads: [] } }, 'data')).toThrow('is empty')
+    expect(() => worksheetModel.check({ ...older, look: { ...FIRST_LOOK, colour: 'pink' } }, 'data')).toThrow()
   })
 
-  it('makes a file name every system accepts', () => {
-    expect(fileName('Week 3: 1/2 + 1/4?')).toBe('Week 3 1 2 + 1 4')
-    expect(fileName('???')).toBe('Worksheet')
+  it('counts as a student record once it has answers', () => {
+    const item = { kind: 'worksheet' as const, studentId: null }
+    expect(isStudentRecord({ ...item, data: older })).toBe(true)
+    expect(isStudentRecord({ ...item, data: { ...older, marks: [] } })).toBe(false)
+    expect(isStudentRecord(item)).toBe(true)
+  })
+
+  it('reads typed words, keeping capitals and saying which don’t fit', () => {
+    expect(readWords('1. solid, liquid\ngas\ngas, Gas')).toEqual({ words: ['solid', 'liquid', 'gas', 'Gas'], left: [] })
+    expect(readWords(`ok, ${'x'.repeat(41)}`)).toEqual({ words: ['ok'], left: ['x'.repeat(41)] })
   })
 })

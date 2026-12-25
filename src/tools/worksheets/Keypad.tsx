@@ -1,45 +1,46 @@
-import { useState, type KeyboardEvent, type PointerEvent, type RefObject } from 'react'
-import { Glyph } from './Glyph.tsx'
+import { type KeyboardEvent, type PointerEvent, type RefObject, useState } from 'react'
 import { binIcon, gripIcon } from './icons.tsx'
-import { SYMBOLS, type MathsSymbol } from './model.ts'
+import { LetterKeys, MathsKeys, TickKeys, WordKeys, type KeyProps } from './Keys.tsx'
+import type { Look } from './model.ts'
+import { KEYPAD_NAMES } from './SetUp.tsx'
 import { SIZES } from './sizes.ts'
 
-const NAMES: Partial<Record<MathsSymbol, string>> = {
-  '+': 'plus',
-  '−': 'minus',
-  '×': 'times',
-  '÷': 'divided by',
-  '=': 'equals',
-}
-const OPERATIONS: readonly MathsSymbol[] = ['+', '−', '×', '÷']
-export const nameOf = (symbol: MathsSymbol) => NAMES[symbol] ?? symbol
+const KEYS = { maths: MathsKeys, letters: LetterKeys, words: WordKeys, ticks: TickKeys }
 
-interface Props {
+interface Props extends KeyProps {
   ref: RefObject<HTMLDivElement | null>
-  /** The symbol waiting for a place on the page. */
-  picked: MathsSymbol | null
   size: number
   hint: string
   canRemove: boolean
   /** An existing symbol is being held over the keypad, and letting go removes it. */
   removing: boolean
   onSize: (share: number) => void
-  onDragKey: (event: PointerEvent, symbol: MathsSymbol) => void
-  onPressKey: (symbol: MathsSymbol, withKeyboard: boolean) => void
   onRemove: () => void
 }
 
 /** Floats over the page on computers and tablets, and sits along the bottom on phones. */
 export function Keypad(props: Props) {
-  const { ref, picked, size, hint, canRemove, removing, onSize, onDragKey, onPressKey, onRemove } = props
+  const { ref, look, size, hint, canRemove, removing, onSize, onRemove } = props
   const { style, handle } = useFloating(ref)
+  const [wanted, setWanted] = useState<Look['keypads'][number] | null>(null)
+  const showing = wanted && look.keypads.includes(wanted) ? wanted : look.keypads[0]!
+  const Keys = KEYS[showing]
 
   return (
-    <div ref={ref} role="group" aria-label="Maths keypad" className="keypad" style={style} data-removing={removing || undefined}>
+    <div ref={ref} role="group" aria-label="Keypad" className="keypad" data-keypad={showing} style={style} data-removing={removing || undefined}>
       <button className="keypad-handle" aria-label="Move keypad" {...handle}>
         {gripIcon}
         Move keypad
       </button>
+      {look.keypads.length > 1 && (
+        <div role="group" aria-label="Choose a keypad" className="keypad-tabs">
+          {look.keypads.map((keypad) => (
+            <button key={keypad} className="keypad-tab" aria-pressed={keypad === showing} onClick={() => setWanted(keypad)}>
+              {KEYPAD_NAMES[keypad].name}
+            </button>
+          ))}
+        </div>
+      )}
       <div role="group" aria-label="Size" className="keypad-sizes">
         {SIZES.map(({ label, name, share }) => (
           <button
@@ -54,18 +55,7 @@ export function Keypad(props: Props) {
         ))}
       </div>
       <div className="keypad-keys">
-        {[...SYMBOLS.slice(1, 10), SYMBOLS[0], ...SYMBOLS.slice(10)].map((symbol) => (
-          <button
-            key={symbol}
-            className={`key ${OPERATIONS.includes(symbol) ? 'key-operation' : ''}`}
-            aria-label={nameOf(symbol)}
-            aria-pressed={symbol === picked}
-            onPointerDown={(event) => onDragKey(event, symbol)}
-            onClick={(event) => onPressKey(symbol, event.detail === 0)}
-          >
-            <Glyph symbol={symbol} />
-          </button>
-        ))}
+        <Keys {...props} />
         <button className="key key-remove" aria-label="Remove" disabled={!canRemove} onClick={onRemove}>
           {binIcon}
         </button>
