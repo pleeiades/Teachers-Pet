@@ -68,6 +68,7 @@ These are ready for any tool to use:
 | Need | Use |
 | --- | --- |
 | Find a picture, or take the teacher's own | `PicturePicker` in `src/library` |
+| Offer the words in a sentence to search for | Pass `writing` to `PicturePicker` |
 | Search from code, such as from a word list | `loadLibrary` and `searchPictures`, then `savePicture` |
 | Read words aloud | `useVoice` and `speak` in `src/speech/voice.ts` |
 | Draw A4 pages in millimetres and make a PDF | `startPage`, `fitText` and `pagesToPdf` in `src/print/draw.ts` |
@@ -90,6 +91,12 @@ An editor can fill the screen: give its outer element the `full-screen` class, a
 - **Nothing printed says how much support a worksheet gives.** A shape in the corner tells the teacher which
   is which. The four levels are a proposal that teachers haven't checked yet.
 - Words are mixed up the same way every time, so a reprint matches the first print.
+
+## Social Stories
+
+- **No picture is looked up until the teacher presses a word.** The web host can see which picture numbers load,
+  so searching a whole sentence by itself would hint at what a student's story says.
+- **Reading aloud follows rule 7.** Turning the page or closing the story stops it, and nothing is recorded.
 
 ## Maths worksheets
 

@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test as base, type Page } from '@playwright/test'
+import { sampleContents } from '../tests/sample.ts'
 
 /** Fails any test where the page logs an error, breaks the security policy or contacts another site. */
 export const test = base.extend<{ watched: void }>({
@@ -24,6 +25,46 @@ export async function expectAccessible(page: Page) {
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([])
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
   expect(overflow, 'the page should not scroll sideways').toBeLessThanOrEqual(0)
+}
+
+/** Records what is spoken, because test browsers have no voices. */
+export async function giveVoice(page: Page, lasts = 50) {
+  await page.addInitScript((lasts) => {
+    const spoken: string[] = []
+    const voice = (name: string, lang: string, localService: boolean) => ({ name, lang, localService, default: false })
+    Object.assign(window, { spoken })
+    Object.defineProperty(window, 'SpeechSynthesisUtterance', {
+      value: class {
+        onend?: () => void
+        voice?: { name: string }
+        text: string
+        constructor(text: string) {
+          this.text = text
+        }
+      },
+    })
+    Object.defineProperty(window, 'speechSynthesis', {
+      value: {
+        getVoices: () => [voice('Online', 'en-AU', false), voice('US', 'en-US', true), voice('Aussie', 'en-AU', true)],
+        addEventListener() {},
+        cancel() {},
+        speak(utterance: { text: string; voice: { name: string }; onend?: () => void }) {
+          spoken.push(`${utterance.voice.name}: ${utterance.text}`)
+          setTimeout(() => utterance.onend?.(), lasts)
+        },
+      },
+    })
+  }, lasts)
+}
+
+export const spoken = (page: Page) => page.evaluate(() => (window as unknown as { spoken: string[] }).spoken)
+
+/** Stands in for the copied pictures, which aren't kept in the repository. */
+export async function givePictures(page: Page) {
+  const { assets } = await sampleContents()
+  await page.route('**/library/pictures/*.png', (route) =>
+    route.fulfill({ contentType: 'image/png', body: Buffer.from(assets[0]!.bytes) }),
+  )
 }
 
 export { expect }

@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { givePictures, giveVoice, spoken } from './fixtures.ts'
 
 const problems: string[] = []
 
@@ -47,7 +48,7 @@ async function writeStory(page: Page) {
   await page.getByLabel('Story title').fill('Going to the library')
   await page.getByLabel('Words on page 1').fill('On Tuesday at 10:30 we go to the library.')
   await page.getByLabel('Add a photo for page 1').setInputFiles(await photo(page, 'teal'))
-  await expect(page.getByRole('button', { name: 'Remove the photo from page 1' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Remove the picture from page 1' })).toBeVisible()
   await page.getByRole('button', { name: 'Add a page' }).click()
   await expect(page.getByLabel('Words on page 2')).toBeFocused()
   await page.keyboard.type('I can choose one book to borrow.')
@@ -61,7 +62,7 @@ test('a story is written with photos, and saves itself', async ({ page }) => {
   await page.reload()
   await expect(page.getByLabel('Story title')).toHaveValue('Going to the library')
   await expect(page.getByLabel('Words on page 2')).toHaveValue('I can choose one book to borrow.')
-  await expect(page.getByRole('img', { name: /^Photo/ })).toHaveCount(3)
+  await expect(page.getByRole('img', { name: /^Picture/ })).toHaveCount(3)
 
   // Photos are stored smaller, without what the camera hid in them.
   const stored = await page.evaluate(async () => {
@@ -134,6 +135,76 @@ test('a story is read one page at a time', async ({ page }) => {
   await reader.getByRole('button', { name: 'Finish' }).click()
   await expect(reader).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Read on screen' })).toBeFocused()
+})
+
+test('a library picture is found from the words on the page, and stays without internet', async ({ page, context }) => {
+  await givePictures(page)
+  const asked: string[] = []
+  page.on('request', (request) => request.url().includes('/library/pictures/') && asked.push(request.url()))
+  await page.getByLabel('Words on page 1').fill('Sam and I will line up at the library.')
+  const find = page.getByRole('button', { name: 'Find a picture for page 1' })
+  await find.click()
+  const dialog = page.getByRole('dialog', { name: 'Picture for page 1' })
+  const words = dialog.getByRole('group', { name: 'Words from this page' })
+  await expect(words.getByRole('button')).toHaveText(['line', 'up', 'library'])
+  // The web host can see which pictures load, so none do until the teacher chooses a word.
+  expect(asked).toEqual([])
+  await words.getByRole('button', { name: 'library' }).click()
+  const first = dialog.getByRole('list', { name: 'Pictures' }).getByRole('button').first()
+  await expect(first).toHaveText(/library/i)
+  await expectAccessible(page)
+  await first.click()
+  await expect(dialog).toHaveCount(0)
+  await expect(find).toBeFocused()
+
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined))
+  await page.reload()
+  await context.setOffline(true)
+  await page.reload()
+  await expect(page.getByRole('img', { name: 'Picture' })).toBeVisible()
+  await page.getByRole('button', { name: 'Print' }).click()
+  await expect(page.getByRole('region', { name: 'Preview' }).getByText('Pictograms by Sergio Palao')).toBeVisible()
+  await page.getByRole('button', { name: 'Close' }).click()
+
+  // Swapping in the teacher's own photo takes the credit away again.
+  await page.getByLabel('Add a photo for page 1').setInputFiles(await photo(page, 'teal'))
+  await page.getByRole('button', { name: 'Print' }).click()
+  await expect(page.getByRole('button', { name: 'Print 2 A4 sheets' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Preview' }).getByText('Pictograms by Sergio Palao')).toHaveCount(0)
+})
+
+test('pages are read aloud with the device’s own voice, and stop when the page turns', async ({ page }) => {
+  await giveVoice(page, 60_000)
+  await page.reload()
+  await writeStory(page)
+  await page.getByRole('button', { name: 'Read on screen' }).click()
+  const reader = page.getByRole('dialog', { name: 'Going to the library' })
+  const read = reader.getByRole('button', { name: 'Read aloud' })
+  await read.click()
+  await reader.getByRole('button', { name: 'Stop' }).click()
+  await read.click()
+  await expectAccessible(page)
+  await reader.getByRole('button', { name: 'Next' }).click()
+  await read.click()
+  await reader.getByRole('button', { name: 'Next' }).click()
+  // The third page has only a photo.
+  await expect(read).toBeDisabled()
+  const first = 'Aussie: On Tuesday at 10:30 we go to the library.'
+  expect(await spoken(page)).toEqual([first, first, 'Aussie: I can choose one book to borrow.'])
+})
+
+test('a device with no voice of its own says so', async ({ page }) => {
+  await page.addInitScript(() => {
+    const online = { name: 'Online', lang: 'en-AU', localService: false, default: true }
+    Object.defineProperty(window, 'speechSynthesis', {
+      value: { getVoices: () => [online], addEventListener() {}, cancel() {} },
+    })
+  })
+  await page.reload()
+  await page.getByLabel('Words on page 1').fill('We go to the library.')
+  await page.getByRole('button', { name: 'Read on screen' }).click()
+  await expect(page.getByText('This device has no English voice of its own')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Read aloud' })).toHaveCount(0)
 })
 
 test('a story prints one A4 page for each sheet', async ({ page }) => {

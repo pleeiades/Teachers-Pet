@@ -47,6 +47,15 @@ const AUSTRALIAN: Record<string, string> = {
 /** Too common to search for on their own when a whole phrase finds nothing. */
 const SMALL_WORDS = new Set('a an and are at for in is it my of on or our the to we with your'.split(' '))
 
+/** Words that have pictures but rarely say what a sentence is about. */
+const NOT_THE_TOPIC = new Set(
+  `about all am as be been but by can could did do does from had has have he her here him his i if into its just
+  me might must no not one shall she should so some than that their them then there these they this those us very
+  was were what when where which while who will would yes you`.split(/\s+/),
+)
+
+const LONGEST_PHRASE = 4
+
 function plain(text: string): string {
   const simple = text
     .normalize('NFD')
@@ -102,6 +111,34 @@ export function suggestPicture(entries: Library, word: string): Picture | null {
     const rating = score(entry, wanted)
     return rating < 2 ? rating : Infinity
   })[0] ?? null
+}
+
+/**
+ * The words and phrases in some writing that the library has a picture named after, in the
+ * order they're written. "Wash hands" is offered whole, not as two words.
+ */
+export function wordsWithPictures(entries: Library, writing: string, limit: number): string[] {
+  const names = new Set(entries.flatMap((entry) => entry.names))
+  const hasPicture = (phrase: string) => [phrase, ...otherForms(phrase)].some((form) => names.has(form))
+  const found = new Map<string, string>()
+  for (const part of writing.split(/[^\p{L}\p{M}\p{N}'’\s-]+|\n/u)) {
+    const words = part.split(/\s+/).filter((word) => /\p{L}/u.test(word))
+    for (let at = 0; at < words.length; ) {
+      let length = Math.min(LONGEST_PHRASE, words.length - at)
+      const usable = () => {
+        const phrase = words.slice(at, at + length).map(plain)
+        const says = phrase.some((word) => !SMALL_WORDS.has(word) && !NOT_THE_TOPIC.has(word))
+        return says && hasPicture(phrase.join(' '))
+      }
+      while (length > 0 && !usable()) length--
+      if (length > 0) {
+        const phrase = words.slice(at, at + length).join(' ')
+        if (!found.has(plain(phrase))) found.set(plain(phrase), phrase)
+      }
+      at += Math.max(1, length)
+    }
+  }
+  return [...found.values()].slice(0, limit)
 }
 
 function best(entries: Library, limit: number, rate: (entry: Entry) => number): Picture[] {
