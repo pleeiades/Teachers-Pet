@@ -97,6 +97,52 @@ Resources:
               Bool:
                 aws:SecureTransport: false
 
+  # Pictures for the ALD boards. They're copied here by hand, apart from the app, so a release can't
+  # change or delete them. They can be downloaded again, so old versions aren't kept.
+  Library:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+
+  LibraryPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref Library
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          # Listing is what makes S3 answer 404 for a missing picture. Without it, S3 answers 403.
+          - Sid: OnlyThisSiteReads
+            Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: [s3:GetObject, s3:ListBucket]
+            Resource:
+              - !GetAtt Library.Arn
+              - !Sub '${Library.Arn}/*'
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub 'arn:aws:cloudfront::${AWS::AccountId}:distribution/${Distribution}'
+          - Sid: EncryptedConnectionsOnly
+            Effect: Deny
+            Principal: '*'
+            Action: s3:*
+            Resource:
+              - !GetAtt Library.Arn
+              - !Sub '${Library.Arn}/*'
+            Condition:
+              Bool:
+                aws:SecureTransport: false
+
   OriginAccess:
     Type: AWS::CloudFront::OriginAccessControl
     Properties:
@@ -154,6 +200,18 @@ Resources:
             DomainName: !GetAtt Files.RegionalDomainName
             OriginAccessControlId: !GetAtt OriginAccess.Id
             S3OriginConfig: {}
+          - Id: library
+            DomainName: !GetAtt Library.RegionalDomainName
+            OriginAccessControlId: !GetAtt OriginAccess.Id
+            S3OriginConfig: {}
+        CacheBehaviors:
+          - PathPattern: /library/*
+            TargetOriginId: library
+            ViewerProtocolPolicy: redirect-to-https
+            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+            FunctionAssociations:
+              - EventType: viewer-response
+                FunctionARN: !GetAtt Headers.FunctionARN
         # Don't add an error page that serves the app. CloudFront skips the headers function
         # on errors, so the app would run without its Content Security Policy.
         DefaultCacheBehavior:
@@ -241,5 +299,8 @@ Outputs:
     Value: !If [HasDomain, !Sub 'https://${DomainName}', !Sub 'https://${Distribution.DomainName}']
   BucketName:
     Value: !Ref Files
+  LibraryBucketName:
+    Description: Where the board pictures go
+    Value: !Ref Library
   DistributionId:
     Value: !Ref Distribution

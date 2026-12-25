@@ -50,6 +50,14 @@ Do this once for `test`, in the development account, and later for `live`, in th
    Variables**, as `TEST_ROLE_ARN` or `LIVE_ROLE_ARN`. It isn't a secret.
 5. In GitHub, open **Actions > Deploy**, choose the latest run and select **Re-run all jobs**.
 
+6. Once the ALD boards are in, copy their pictures up, using the bucket named `LibraryBucketName` in **Outputs**.
+   Releases never touch them, so this is only repeated when the pictures change:
+
+   ```sh
+   npm run library
+   aws s3 sync library s3://LIBRARY_BUCKET/library --content-type image/png --cache-control 'public, max-age=2592000'
+   ```
+
 Until its variable exists, a site is skipped.
 
 **Choose the web address before anyone uses the live site.** Saved work belongs to the address, so changing it
