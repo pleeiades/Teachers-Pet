@@ -24,8 +24,9 @@ aws s3 cp dist "s3://$BUCKET" --recursive --no-progress --cache-control 'no-cach
   --exclude '*' --include '*.webmanifest' --content-type application/manifest+json
 
 # 3. Clear CloudFront's copies of the files that keep their name. The picture library stays cached.
-mapfile -t PATHS < <(find dist -type f -not -path 'dist/assets/*' -printf '/%P\n')
-INVALIDATION=$(aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION" --paths / "${PATHS[@]}" \
+PATHS=$(cd dist && find . -type f -not -path './assets/*' | sed 's/^\.//')
+# shellcheck disable=SC2086 # one argument for each path
+INVALIDATION=$(aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION" --paths / $PATHS \
   --query Invalidation.Id --output text)
 aws cloudfront wait invalidation-completed --distribution-id "$DISTRIBUTION" --id "$INVALIDATION"
 
